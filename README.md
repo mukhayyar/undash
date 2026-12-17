@@ -1,99 +1,84 @@
 # undash
 
-**Automotive Grade Linux, booted in a browser tab.**
+**Run an Automotive Grade Linux image in a browser tab.** Live: **https://agl.mukhayyar.my.id**
 
-undash runs the stock [Automotive Grade Linux](https://www.automotivelinux.org/) (AGL) IVI demo image —
-systemd, the AGL compositor, the Qt homescreen and launcher, PipeWire, the KUKSA databroker — on
-[unkernel](https://github.com/pithings/unkernel), a real Linux kernel compiled to WebAssembly.
-Nothing is streamed from a server: the car's dashboard runs on your device.
+<p align="center">
+  <img src="docs/homescreen.png" width="30%" alt="The AGL demo homescreen: launcher, media player, HVAC, navigation, phone, radio and settings tiles">
+  <img src="docs/page-hvac.png" width="62%" alt="The undash page: AGL's HVAC app on the left, the Linux boot console on the right">
+</p>
 
-undash is an independent project. It is not affiliated with, endorsed or sponsored by the Linux
-Foundation or the Automotive Grade Linux project. "Automotive Grade Linux" and "AGL" are their marks.
-
-## What works
-
-Measured on 2026-12-17 with AGL 22.91.0 (walleye, `agl-ivi-demo-qt`, qemuarm64 snapshot 20261217031559)
-on unkernel 0.3.0-261211 (Linux 7.3.8), in Chromium 159 and in Node 24:
-
-- systemd 259 runs as PID 1 and reaches `graphical.target`; `systemctl is-system-running` says `running`,
-  with no failed units.
-- `agl-compositor` drives the display through DRM/KMS (virtio-gpu, 1080x1920, software compositing), and
-  the homescreen and launcher draw on it.
-- A root shell on the console, and the SDK's `exec()`/`spawn()` through `kwbox tty serve`.
-- A cold boot takes about 2 to 2.5 minutes in the browser (2 CPUs) and about 1.5 minutes in Node.
-
-Not there yet: see [Limits](#limits).
-
-## How it works
-
-unkernel's kernel is native WebAssembly; user programs are unmodified aarch64 binaries on its CPU
-emulator. AGL publishes a prebuilt aarch64 root file system for QEMU, so undash does not rebuild AGL
-(a Yocto build needs 100 GB and hours). It adapts that image and boots it on the stock unkernel
-kernel:
-
-| AGL expects | unkernel has | What `image/convert.sh` does |
-| --- | --- | --- |
-| `/sbin/init` is systemd, started by the boot loader | a base initramfs that mounts the image under an overlay and execs `/usr/local/sbin/kw-init` | adds a `kw-init` that runs unkernel's early setup, then execs systemd (`agl.init=systemd`), or stays a plain supervisor with a shell |
-| serial gettys on `ttyAMA0` and `hvc0` | no udev-tagged console device units | masks them; `kw-console.service` gives the console its shell, `kw-tty.service` the SDK's terminal server |
-| SELinux: `rootcontext=` on `/var/volatile` | no SELinux | an `fstab` without it (the stock one fails `local-fs.target`) |
-| a virtual terminal (`/dev/tty0`, `chvt 7`, `TTYPath=/dev/tty7`) for the compositor | no VT layer | a drop-in removing those; `SEATD_VTBOUND=0` so seatd activates a client without a VT |
-| a landscape panel rotated 90 degrees | any display size | a `weston.ini` for a native 1080x1920 output |
-| the audit subsystem, a CAN bus | neither | masks `auditd`, `audit-rules` and `kuksa-can-provider` (they only crash-loop) |
-
-The page (`web/`) boots the kernel in a Web Worker with the virtio-gpu device, draws the scanout into
-a canvas, and sends pointer and key events to the guest's evdev devices. The image is an erofs file
-read lazily with HTTP Range requests, so a visit downloads only what the boot reads.
-
-## Build the image
-
-Needs Linux, Node 24.20+, e2fsprogs, and for the erofs step sudo and Docker.
+You built [Automotive Grade Linux](https://www.automotivelinux.org/) (AGL), or downloaded one of its
+ready-made images. undash boots that image without QEMU, a board or a VM: in Node for an automated
+check, or in a web page anyone can open:
 
 ```sh
-npm install
-image/fetch.sh work                        # AGL's agl-ivi-demo-qt-qemuarm64.ext4.xz (679 MB; their server is slow)
-xz -dc work/agl-qt.ext4.xz > work/agl.ext4 # 5.3 GB
-image/convert.sh work/agl.ext4 image/overlay agl-qt-<date>-kw1
-image/build-erofs.sh work/agl.ext4 image/agl.erofs
+undash prepare agl-ivi-demo-qt-qemuarm64.ext4.xz -o agl.ext4   # make the image bootable here
+undash check   agl.ext4 --screenshot home.png                  # boot it headless, report, screenshot
+undash serve   agl.ext4                                        # the page, at http://127.0.0.1:8080/
 ```
 
-Try it without a browser:
+(`undash` is `node bin/undash.mjs` in a checkout of this repository; it is not on npm yet.)
+
+It runs on [unkernel](https://github.com/pithings/unkernel), a real Linux kernel compiled to
+WebAssembly that runs unmodified aarch64 programs. The AGL user space is the real one: systemd, the
+AGL compositor, the Qt homescreen, PipeWire, the KUKSA databroker. Nothing is streamed from a server.
+
+undash is an independent project, not affiliated with or endorsed by the Linux Foundation or the
+Automotive Grade Linux project. "Automotive Grade Linux" and "AGL" are their marks.
+
+## Documentation
+
+| | |
+| --- | --- |
+| [Run your own AGL image](docs/your-image.md) | which images work, building one, `prepare` / `check` / `serve`, troubleshooting |
+| [Put it on a website](docs/hosting.md) | what the host must provide, Cloudflare R2, Docker, embedding |
+| [How it works](docs/how-it-works.md) | what undash changes in an image and why, the page, the boot |
+| [What works](docs/compatibility.md) | tested images and features, known gaps |
+
+## Quick start
+
+Needs Linux with Node 24.20+, `xz`, and e2fsprogs (`debugfs`, `e2label`). No root.
 
 ```sh
-npx unkernel --distro work/agl.ext4 --user root --display=1080x1920 --gpu --append "agl.init=systemd"
+git clone https://github.com/mukhayyar/undash && cd undash && npm install
+
+# AGL's ready-made demo for QEMU aarch64 (679 MiB; their server is slow, this fetches in parallel)
+image/fetch.sh work
+node bin/undash.mjs prepare work/agl-qt.ext4.xz -o work/agl.ext4
+
+node bin/undash.mjs check work/agl.ext4 --screenshot home.png
+#   undash: Automotive Grade Linux 22.91.0 (walleye) answers after 16 s
+#   undash: system is running after 101 s; agl-compositor=active homescreen=active launcher=active
+#   undash: screenshot home.png (1080x1920)
+
+node bin/undash.mjs serve work/agl.ext4       # open http://127.0.0.1:8080/
 ```
 
-## Run the page
+`check` exits 0 when systemd reports the system `running`, so it works as a smoke test in CI.
 
-```sh
-node serve.mjs --image image/agl.erofs     # http://127.0.0.1:8080/
-```
+## What to expect
 
-The server sets the cross-origin isolation headers the page needs for several CPUs. URL options:
-`?init=shell` (no systemd, just a shell), `?mem=3072`, `?cpus=2`, `?gl=0`, `?distro=URL`.
+Measured on 2026-12-17 with AGL 22.91.0 (walleye) `agl-ivi-demo-qt` for qemuarm64 on unkernel
+0.3.0-261211, on a 4-core arm64 server:
 
-To host it, put the image on object storage that answers Range requests and sends CORS headers for
-your site (`deploy/r2-put.mjs` uploads to Cloudflare R2), and start the server with
-`AGL_IMAGE_URL=https://.../agl.erofs` (`docker-compose.yml` has Traefik labels).
-
-## Limits
-
-- The cold boot is slow (minutes): everything in user space is emulated. A pre-booted snapshot, as
-  wasmdroid does for Android, is the planned fix.
-- Rendering is in software (AGL's own qemuarm64 setting, `--use-pixman`); apps do not use the page's GPU yet.
-- No network in the guest yet (the page passes no Wisp proxy), no sound, no CAN bus, no SELinux, no IPv6.
-- Changes are kept in memory and lost on reload.
-- Needs a browser with JSPI: Chrome or Edge 137+, Firefox 153+, Safari 27+.
+- systemd reaches `graphical.target` with no failed units; the homescreen and launcher draw, and
+  tapping a tile opens the app (HVAC tested).
+- A cold boot takes about 100 s in Node and 2 to 2.5 minutes in Chromium. User space is emulated, so
+  it is slow next to QEMU with KVM; it is for looking at a build, not for benchmarks.
+- The page reads the image lazily: a boot to the homescreen fetched 275 MiB of the 1.1 GiB erofs image.
+- Rendering is in software. No sound, guest network or CAN bus yet ([What works](docs/compatibility.md)).
 
 ## Credits
 
 - [unkernel](https://github.com/pithings/unkernel) by Pooya Parsa: the kernel, the emulator and the SDK.
-- [Automotive Grade Linux](https://www.automotivelinux.org/): the image, unmodified apart from the files above.
+- [Automotive Grade Linux](https://www.automotivelinux.org/): the image, unchanged apart from the files
+  [How it works](docs/how-it-works.md) lists. The screenshots show AGL's demo UI.
 - [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) and [undroid](https://github.com/Albermonte/undroid),
-  which run Android on unkernel and showed the way: a custom PID 1, virtio-gpu, images on R2, snapshots.
+  which run Android on unkernel and showed the way.
 
 ## License
 
-MIT ([LICENSE](LICENSE)) for this repository, except `image/overlay/kw-init`, which derives from
-unkernel's Debian `kw-init` and is GPL-2.0-or-later. `deploy/r2-put.mjs` is adapted from wasmdroid (MIT).
-The `unkernel` npm package is `MIT AND GPL-2.0-only`. The AGL image holds AGL's packages, each under
-its own license; AGL publishes their sources and an SPDX manifest beside the image.
+MIT ([LICENSE](LICENSE)), except `image/overlay/kw-init`, which derives from unkernel's Debian
+`kw-init` (GPL-2.0-or-later). `deploy/r2-put.mjs` is adapted from wasmdroid (MIT). The `unkernel` npm
+package is `MIT AND GPL-2.0-only`. An AGL image holds AGL's packages, each under its own license; AGL
+publishes an SPDX manifest beside each image. If you host an image, you distribute those packages.

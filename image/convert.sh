@@ -17,8 +17,10 @@ put() { # put SRC DEST MODE
 }
 link() { printf 'rm %s\nsymlink %s %s\n' "$1" "$1" "$2" >> "$cmds"; } # link NAME TARGET
 : > "$cmds"
+# Only directories that are missing: debugfs leaks an inode when asked to mkdir one that exists,
+# which would make a second run of this script corrupt the image.
 for d in /usr/local /usr/local/sbin /etc/systemd /etc/systemd/system /etc/systemd/system/multi-user.target.wants /etc/systemd/system/agl-compositor.service.d /etc/systemd/system/seatd.service.d; do
-	printf 'mkdir %s\n' "$d" >> "$cmds"
+	debugfs -R "stat $d" "$img" 2>/dev/null | grep -q 'Type: directory' || printf 'mkdir %s\n' "$d" >> "$cmds"
 done
 put "$tmp/kw-distro" /usr/lib/kw-distro 0100644
 put "$tmp/kw-image" /usr/lib/kw-image 0100644
@@ -41,5 +43,15 @@ debugfs -w -f "$cmds" "$img" > "$tmp/log" 2>&1 || true
 grep -v -E '^debugfs( 1\.|:)|File not found by ext2_lookup|^Allocated inode|already exists|^$' "$tmp/log" || true
 debugfs -R 'ls -l /usr/local/sbin' "$img" 2>/dev/null | awk '{print $2, $NF}' | grep -E 'kw-init|poweroff|reboot'
 debugfs -R 'cat /usr/lib/kw-distro' "$img" 2>/dev/null
-e2fsck -fn "$img" 2>&1 | tail -2
+# A check of the result, where this host's e2fsprogs knows the image's features (AGL images use
+# orphan_file, e2fsprogs 1.47+); an older one can write the files above but not check them.
+if out=$(e2fsck -fn "$img" 2>&1); then
+	echo "$out" | tail -1
+elif echo "$out" | grep -q 'unsupported feature'; then
+	echo "convert.sh: not checked: this e2fsck is too old for the image's features ($(e2fsck -V 2>&1 | head -1))"
+else
+	echo "$out" | tail -5 >&2
+	echo "convert.sh: e2fsck found problems in $img" >&2
+	exit 1
+fi
 echo "label: $(e2label "$img")"

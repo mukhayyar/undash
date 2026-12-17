@@ -101,13 +101,15 @@ async function boot() {
 }
 
 function wireInput(vm) {
-	// The canvas is letterboxed in its box (object-fit: contain): map through the drawn area.
+	// The canvas is letterboxed in its box (object-fit: contain): map through the drawn area,
+	// to the normalised position the absolute pointer takes.
 	const point = (e) => {
 		const r = canvas.getBoundingClientRect();
 		const scale = Math.min(r.width / canvas.width, r.height / canvas.height);
 		const x = (e.clientX - r.left - (r.width - canvas.width * scale) / 2) / scale;
 		const y = (e.clientY - r.top - (r.height - canvas.height * scale) / 2) / scale;
-		return [Math.max(0, Math.min(canvas.width - 1, Math.round(x))), Math.max(0, Math.min(canvas.height - 1, Math.round(y)))];
+		// moveTo() takes 0..1 from the picture's left and top edges, not pixels.
+		return [Math.max(0, Math.min(1, x / canvas.width)), Math.max(0, Math.min(1, y / canvas.height))];
 	};
 	// Position and buttons both go to the absolute (tablet) device, so a click lands where the pointer is.
 	const buttons = [BTN_LEFT, BTN_MIDDLE, BTN_RIGHT];

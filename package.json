@@ -5,10 +5,16 @@
   "type": "module",
   "description": "Automotive Grade Linux booted in the browser on unkernel (Linux compiled to WebAssembly)",
   "scripts": {
-    "serve": "node serve.mjs"
+    "serve": "node serve.mjs",
+    "check": "node bin/undash.mjs check"
   },
   "dependencies": {
     "unkernel": "0.3.0-261211-8c60aa6"
   },
-  "engines": { "node": ">=24.20" }
+  "engines": {
+    "node": ">=24.20"
+  },
+  "bin": {
+    "undash": "bin/undash.mjs"
+  }
 }

@@ -27,8 +27,8 @@ services:
       - traefik.http.services.undash.loadbalancer.server.port=8080
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
-      interval: 30s
-      timeout: 5s
+      interval: 5s      # Traefik routes to the container only once this passes
+      timeout: 3s
       retries: 3
 
 networks:
