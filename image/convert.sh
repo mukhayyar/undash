@@ -1,0 +1,45 @@
+#!/bin/bash
+# convert.sh IMAGE.ext4 OVERLAY_DIR [IMAGE_ID]
+# Turns a stock AGL qemuarm64 ext4 root file system into an unkernel distro image, in place,
+# without root: label kwroot, /usr/lib/kw-distro, a kw-init the base execs as PID 1, poweroff/reboot
+# wrappers, and (for agl.init=systemd) units for the console shell and the SDK's terminal server,
+# with the serial gettys masked (they wait for dev-*.device units that never appear).
+set -euo pipefail
+img=$1 ov=$2 id=${3:-agl-custom}
+PATH=/usr/sbin:/sbin:$PATH
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+printf 'agl\n' > "$tmp/kw-distro"
+printf '%s\n' "$id" > "$tmp/kw-image"
+e2label "$img" kwroot
+cmds=$tmp/cmds
+put() { # put SRC DEST MODE
+	printf 'rm %s\nwrite %s %s\nsif %s mode %s\nsif %s uid 0\nsif %s gid 0\n' "$2" "$1" "$2" "$2" "$3" "$2" "$2" >> "$cmds"
+}
+link() { printf 'rm %s\nsymlink %s %s\n' "$1" "$1" "$2" >> "$cmds"; } # link NAME TARGET
+: > "$cmds"
+for d in /usr/local /usr/local/sbin /etc/systemd /etc/systemd/system /etc/systemd/system/multi-user.target.wants /etc/systemd/system/agl-compositor.service.d /etc/systemd/system/seatd.service.d; do
+	printf 'mkdir %s\n' "$d" >> "$cmds"
+done
+put "$tmp/kw-distro" /usr/lib/kw-distro 0100644
+put "$tmp/kw-image" /usr/lib/kw-image 0100644
+put "$ov/kw-init" /usr/local/sbin/kw-init 0100755
+put "$ov/kw-poweroff" /usr/local/sbin/poweroff 0100755
+put "$ov/kw-poweroff" /usr/local/sbin/reboot 0100755
+put "$ov/kw-console.service" /etc/systemd/system/kw-console.service 0100644
+put "$ov/kw-tty.service" /etc/systemd/system/kw-tty.service 0100644
+put "$ov/fstab" /etc/fstab 0100644
+put "$ov/agl-compositor-unkernel.conf" /etc/systemd/system/agl-compositor.service.d/10-unkernel.conf 0100644
+put "$ov/weston.ini" /etc/xdg/weston/weston.ini 0100644
+put "$ov/seatd-unkernel.conf" /etc/systemd/system/seatd.service.d/10-unkernel.conf 0100644
+link /etc/systemd/system/multi-user.target.wants/kw-console.service /etc/systemd/system/kw-console.service
+link /etc/systemd/system/multi-user.target.wants/kw-tty.service /etc/systemd/system/kw-tty.service
+# no audit subsystem in the kernel; core dumps of a crash-looping service cost seconds of emulated CPU each
+for u in serial-getty@hvc0.service serial-getty@ttyAMA0.service getty@tty1.service auditd.service audit-rules.service systemd-coredump.socket kuksa-can-provider.service; do
+	link /etc/systemd/system/$u /dev/null
+done
+debugfs -w -f "$cmds" "$img" > "$tmp/log" 2>&1 || true
+grep -v -E '^debugfs( 1\.|:)|File not found by ext2_lookup|^Allocated inode|already exists|^$' "$tmp/log" || true
+debugfs -R 'ls -l /usr/local/sbin' "$img" 2>/dev/null | awk '{print $2, $NF}' | grep -E 'kw-init|poweroff|reboot'
+debugfs -R 'cat /usr/lib/kw-distro' "$img" 2>/dev/null
+e2fsck -fn "$img" 2>&1 | tail -2
+echo "label: $(e2label "$img")"

@@ -1,0 +1,4 @@
+# AGL on unkernel: the root is an overlay the base initramfs mounted (no /dev/root to remount),
+# /proc, /run and /dev/pts are mounted already, and the kernel has no SELinux, so the stock
+# rootcontext= option on /var/volatile would fail the mount and with it local-fs.target.
+tmpfs                /var/volatile        tmpfs      defaults              0  0

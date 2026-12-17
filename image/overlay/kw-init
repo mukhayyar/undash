@@ -1,0 +1,63 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Derived from unkernel's guest/distro/debian/rootfs/usr/local/sbin/kw-init,
+# Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>; changes for AGL by the undash authors.
+# PID 1 of the AGL image under unkernel (the base's /init execs this instead
+# of /sbin/init, which is systemd on AGL).
+#
+# Two modes, picked on the kernel command line:
+#   (default)          a plain supervisor: the kw layer's rc, DHCP, a console
+#                      login shell on hvc0 and "kwbox tty serve" (the SDK's
+#                      exec/spawn/mounts). No AGL services start by themselves.
+#   agl.init=systemd   the same early boot, then exec systemd as PID 1, with
+#                      kw-console.service and kw-tty.service doing the two jobs
+#                      above. This is the real AGL boot (agl-compositor, the
+#                      demo homescreen and services are systemd units).
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+if [ $$ != 1 ]; then
+	echo "kw-init: not PID 1" >&2
+	exit 1
+fi
+/usr/lib/kw/rc
+read -r cmdline < /proc/cmdline
+case " $cmdline " in
+*" agl.init=systemd "*)
+	/usr/lib/kw/net background
+	for s in /lib/systemd/systemd /usr/lib/systemd/systemd; do
+		[ -x $s ] && exec $s --log-target=console --show-status=1
+	done
+	echo "kw-init: no systemd in this image, falling back to the supervisor" >&2
+	;;
+esac
+/usr/lib/kw/welcome
+/usr/lib/kw/net background
+
+action=
+trap 'action=poweroff' USR1
+trap 'action=reboot' USR2
+: > /run/kw-init
+export HOME=/root
+cd /root 2>/dev/null || cd /
+declare -A role started
+console() { setsid -c /usr/bin/kwbox tty login <>/dev/hvc0 >&0 2>&0 & role[$!]=console; started[$!]=$SECONDS; }
+kwtty() { { /usr/lib/kw/net wait 2>/dev/null; exec /usr/bin/kwbox tty serve; } </dev/null & role[$!]=kwtty; started[$!]=$SECONDS; }
+console
+kwtty
+while [ -z "$action" ]; do
+	pid=
+	wait -n -p pid || true
+	[ -n "$pid" ] && [ -n "${role[$pid]-}" ] || continue
+	r=${role[$pid]}
+	[ $((SECONDS - started[$pid])) -ge 1 ] || sleep 1
+	unset "role[$pid]" "started[$pid]"
+	[ -n "$action" ] || $r
+done
+
+trap '' USR1 USR2
+exec 3>&2 2>/dev/null
+kill -TERM -1
+sleep 0.2
+kill -KILL -1
+wait
+/usr/lib/kw/shutdown 2>&3
+exec /run/kw-lower/bin/busybox "$action" -f 2>&3

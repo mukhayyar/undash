@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>undash: Automotive Grade Linux in the browser</title>
+<meta name="description" content="The Automotive Grade Linux demo image, booted in a browser tab on a Linux kernel compiled to WebAssembly.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+	<h1>undash <span>Automotive Grade Linux in your browser</span></h1>
+	<div id="status" role="status">Starting…</div>
+	<div class="controls">
+		<button id="btn-console" type="button" aria-pressed="true">Console</button>
+		<button id="btn-full" type="button">Fullscreen</button>
+	</div>
+</header>
+<main>
+	<section id="screen-wrap" aria-label="AGL display">
+		<canvas id="screen" width="1080" height="1920" tabindex="0"></canvas>
+		<p id="screen-hint">The AGL display appears here once the compositor starts. Click it to send keys and the pointer to AGL.</p>
+	</section>
+	<section id="console-wrap" aria-label="Linux console">
+		<pre id="console" aria-live="off"></pre>
+		<form id="console-form" autocomplete="off">
+			<label for="console-input">$</label>
+			<input id="console-input" type="text" spellcheck="false" autocapitalize="off" placeholder="type a command, Enter to send">
+		</form>
+	</section>
+</main>
+<footer>
+	Not an official Automotive Grade Linux product. Runs entirely on your device on
+	<a href="https://github.com/pithings/unkernel" rel="noopener">unkernel</a> (Linux compiled to WebAssembly) with the stock
+	<a href="https://www.automotivelinux.org/" rel="noopener">AGL</a> aarch64 demo image. URL options: <code>?init=shell</code>, <code>?mem=3072</code>, <code>?cpus=2</code>, <code>?gl=0</code>.
+</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>

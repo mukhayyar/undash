@@ -1,0 +1,6 @@
+node_modules/
+work/
+image/*.ext4
+image/*.xz
+image/*.erofs
+.env

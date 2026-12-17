@@ -1,0 +1,10 @@
+[Unit]
+Description=unkernel terminal server (SDK exec, spawn and mounts over vsock)
+After=basic.target
+[Service]
+ExecStartPre=-/usr/lib/kw/net wait
+ExecStart=/usr/bin/kwbox tty serve
+Restart=always
+RestartSec=1
+[Install]
+WantedBy=multi-user.target

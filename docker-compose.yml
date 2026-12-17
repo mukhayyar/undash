@@ -1,0 +1,36 @@
+# undash behind a Traefik proxy (labels for Coolify's). The page loads the AGL image from
+# AGL_IMAGE_URL (object storage with CORS and Range); nothing large is served from here.
+# Set UNDASH_HOST to the site's host name.
+services:
+  undash:
+    build: .
+    image: undash:latest
+    container_name: undash
+    restart: unless-stopped
+    networks: [coolify]
+    cpus: 1.0
+    mem_limit: 256m
+    memswap_limit: 256m
+    environment:
+      AGL_IMAGE_URL: ${AGL_IMAGE_URL:?set AGL_IMAGE_URL to the image URL}
+      AGL_IMAGE_ORIGIN: ${AGL_IMAGE_ORIGIN:-}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.undash-http.entrypoints=http
+      - "traefik.http.routers.undash-http.rule=Host(`${UNDASH_HOST:?set UNDASH_HOST}`)"
+      - traefik.http.routers.undash-http.middlewares=undash-redirect
+      - traefik.http.routers.undash-https.entrypoints=https
+      - "traefik.http.routers.undash-https.rule=Host(`${UNDASH_HOST:?set UNDASH_HOST}`)"
+      - traefik.http.routers.undash-https.tls=true
+      - traefik.http.routers.undash-https.tls.certresolver=letsencrypt
+      - traefik.http.middlewares.undash-redirect.redirectscheme.scheme=https
+      - traefik.http.services.undash.loadbalancer.server.port=8080
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  coolify:
+    external: true
