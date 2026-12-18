@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/mukhayyar/undash/security/advisories/new
+    about: Please report vulnerabilities privately, not in a public issue.
+  - name: Questions about AGL itself
+    url: https://docs.automotivelinux.org/
+    about: Building AGL, layers, recipes and apps are covered by the AGL documentation and community.

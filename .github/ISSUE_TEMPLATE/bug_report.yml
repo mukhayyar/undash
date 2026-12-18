@@ -1,0 +1,63 @@
+name: Bug report
+description: Something in undash does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. The console log from the page is the most useful thing you can give us.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the App Market demo
+        2. Click ...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you run it?
+      options:
+        - The live demo (agl.mukhayyar.my.id)
+        - On my computer (npm run serve)
+        - My own hosting
+    validations:
+      required: true
+  - type: dropdown
+    id: image
+    attributes:
+      label: Which image?
+      options:
+        - Flutter
+        - Qt
+        - App Market
+        - My own image
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on a MacBook Air M3, 16 GB
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Console log
+      description: Open the Console tab on the page, copy the last lines around the problem and paste them here. Remove anything private first.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, page settings you changed (CPUs, memory, disk), ideas about the cause.

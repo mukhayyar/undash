@@ -1,0 +1,51 @@
+name: AGL image report
+description: Tell us how your own AGL image behaves in undash, whether it boots or not
+labels: [image]
+body:
+  - type: markdown
+    attributes:
+      value: Reports about images that work are as welcome as reports about ones that do not. See docs/your-image.md and docs/compatibility.md first.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - It boots and works
+        - It boots, with problems
+        - It does not boot
+    validations:
+      required: true
+  - type: textarea
+    id: image
+    attributes:
+      label: The image
+      description: AGL release and branch, the image target (for example agl-ivi-demo-flutter), machine, and any layers or features you added.
+      placeholder: |
+        AGL release:
+        Image target:
+        Machine:
+        Extra layers / features:
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How you prepared it
+      description: The commands you ran to convert and serve the image.
+      render: sh
+  - type: textarea
+    id: seen
+    attributes:
+      label: What you saw
+      description: What works, what does not, and where the boot stops if it stops.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Console log
+      render: text
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device

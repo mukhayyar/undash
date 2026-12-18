@@ -193,6 +193,12 @@ server without a GPU ([What works](docs/compatibility.md) has the full table):
   [wisp-js](https://github.com/MercuryWorkshop/wisp-js) for the network relay; the
   [Figtree](https://github.com/erikdkennedy/figtree) typeface (OFL).
 
+## Contributing
+
+Bug reports, image reports, docs fixes and code are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md)
+and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as
+[SECURITY.md](SECURITY.md) describes. Changes to AGL itself go through AGL's Gerrit (above).
+
 ## License
 
 MIT ([LICENSE](LICENSE)), except `image/overlay/kw-init`, which derives from unkernel's Debian
