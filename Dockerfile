@@ -1,7 +1,9 @@
 FROM node:24-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund
+# --ignore-scripts: the only install script is an optional native speed-up (bufferutil) that has no
+# prebuilt binary for Alpine; the WebSocket library works without it.
+RUN npm ci --omit=dev --no-audit --no-fund --ignore-scripts
 COPY serve.mjs ./
 COPY lib ./lib
 COPY net ./net
