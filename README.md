@@ -148,6 +148,9 @@ node bin/undash.mjs check work/agl.erofs --screenshot home.png
 #   undash: screenshot home.png (1080x1920)
 
 node bin/undash.mjs serve work/agl.erofs --net    # open http://127.0.0.1:8080/
+
+# the same with your own sizes: 2 CPUs, 3 GiB of memory and an 8 GiB disk for AGL
+node bin/undash.mjs serve work/agl.erofs --net --cpus 2 --memory 3072 --disk 8
 ```
 
 `check` exits 0 when systemd reports the system `running`, so it works as a smoke test in CI.

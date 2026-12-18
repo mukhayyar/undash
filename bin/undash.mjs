@@ -40,7 +40,9 @@ const usage = () => {
   undash check IMAGE [--timeout 300] [--screenshot OUT.png] [--shell]
       Boot it headless in Node, wait for systemd, list failed units. Exit 0 when the system is
       "running", 1 when "degraded" or it did not come up. --shell: no systemd, only a shell.
-  undash serve IMAGE [--port 8080] [--host 127.0.0.1] [--net]
+  undash serve IMAGE [--port 8080] [--host 127.0.0.1] [--net] [--cpus N] [--memory MiB] [--disk GiB]
+      --cpus, --memory and --disk set what AGL gets in the browser (defaults: up to 4 CPUs,
+      2048 MiB, no disk). A disk is kept in the browser's storage and gives room for installs.
       Serve the page with this image at http://HOST:PORT/. --net gives the guest internet
       access through a relay in this server (public addresses, web and DNS ports only).
   undash export DIR --image-url URL [--images NAME=URL,NAME=URL] [--relay wss://HOST/wisp/]
@@ -186,6 +188,7 @@ function serve() {
 	if (flags.host) argv.push("--host", flags.host);
 	if (rest.includes("--net")) argv.push("--net");
 	if (flags.kernel) argv.push("--kernel", resolve(flags.kernel));
+	for (const f of ["cpus", "memory", "disk"]) if (flags[f] !== undefined) argv.push(`--${f}`, flags[f]);
 	run(process.execPath, argv);
 }
 

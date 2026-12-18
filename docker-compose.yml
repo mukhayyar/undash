@@ -16,6 +16,10 @@ services:
       AGL_IMAGES: ${AGL_IMAGES:-}   # optional: name=URL,name=URL for the page's switch
       AGL_KERNEL_URL: ${AGL_KERNEL_URL:-}   # a kernel in place of the package's (kernel/: WiFi and CAN)
       AGL_IMAGE_ORIGIN: ${AGL_IMAGE_ORIGIN:-}
+      # What the page gives AGL in the visitor's browser (empty: the defaults).
+      AGL_CPUS: ${AGL_CPUS:-}       # 1 to 16
+      AGL_MEMORY: ${AGL_MEMORY:-}   # MiB, 512 to 4096
+      AGL_DISK: ${AGL_DISK:-}       # GiB kept in the browser's storage, 0 for none
       # The guest's internet relay (net/relay.mjs): a proxy on this server's address, limited to
       # public destinations and web/DNS ports, for pages of this site only. 0 turns it off.
       UNDASH_NET: ${UNDASH_NET:-0}

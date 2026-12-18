@@ -2,6 +2,9 @@
 // frames), the SDK's files, and the image either from a URL (AGL_IMAGE_URL: object storage with
 // CORS and Range) or from a local file with Range requests (--image, for development).
 //   node serve.mjs [--port 8080] [--image path/to/agl.erofs] [--kernel path/to/kernel.wasm] [--net]
+//                  [--cpus 2] [--memory 3072] [--disk 8]
+// --cpus, --memory (MiB) and --disk (GiB, kept in the browser's storage; 0 for none) set what the page
+// gives AGL (or AGL_CPUS, AGL_MEMORY, AGL_DISK); a visitor's ?cpus=, ?mem= and ?disk= still win.
 // --kernel (or AGL_KERNEL, or AGL_KERNEL_URL for one hosted elsewhere): a kernel to boot in place of the
 // unkernel package's, such as the variant with WiFi and CAN that kernel/build.sh makes.
 // --net (or UNDASH_NET=1) also runs the guest's internet relay (net/relay.mjs): off by default,
@@ -22,6 +25,8 @@ const kernel = arg("--kernel", process.env.AGL_KERNEL) ? resolve(arg("--kernel",
 const kernelUrl = process.env.AGL_KERNEL_URL || (kernel && existsSync(kernel) ? "/distros/kernel.wasm" : null);
 // More images for the page's switch (?demo=NAME): AGL_IMAGES="qt=https://...,flutter=https://..."
 const images = Object.fromEntries((process.env.AGL_IMAGES ?? "").split(",").map((e) => e.trim()).filter(Boolean).map((e) => [e.slice(0, e.indexOf("=")), e.slice(e.indexOf("=") + 1)]));
+const size = (flag, env, lo, hi) => { const v = arg(flag, process.env[env]); if (v === undefined || v === "") return null; const n = Number(v); if (!Number.isFinite(n) || n < lo || n > hi) { console.error(`undash: ${flag} (${env}) must be a number from ${lo} to ${hi}, got "${v}"`); process.exit(2); } return n; };
+const guest = { cpus: size("--cpus", "AGL_CPUS", 1, 16), memory: size("--memory", "AGL_MEMORY", 512, 4096), disk: size("--disk", "AGL_DISK", 0, 64) };
 const netOn = process.argv.includes("--net") || process.env.UNDASH_NET === "1";
 let relay = null;
 if (netOn) {
@@ -64,7 +69,7 @@ const server = createServer((req, res) => {
 		"Cache-Control": "no-cache",
 	};
 	if (path === "/config.js") {
-		res.writeHead(200, { ...head, "Content-Type": "text/javascript" }).end(`export default ${JSON.stringify({ image: process.env.AGL_IMAGE_URL || Object.values(images)[0] || imageUrl, images, kernel: kernelUrl, net: relay ? "/wisp/" : null })};\n`);
+		res.writeHead(200, { ...head, "Content-Type": "text/javascript" }).end(`export default ${JSON.stringify({ image: process.env.AGL_IMAGE_URL || Object.values(images)[0] || imageUrl, images, kernel: kernelUrl, net: relay ? "/wisp/" : null, ...guest })};\n`);
 		return;
 	}
 	if (path === "/net/ping") { if (relay) relay.ping(req, res, head); else res.writeHead(404, head).end("no relay"); return; }
@@ -102,4 +107,4 @@ server.on("upgrade", (req, socket, head) => {
 	if (relay && new URL(req.url, "http://x").pathname === "/wisp/") relay.upgrade(req, socket, head);
 	else socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
 });
-server.listen(port, host, () => console.log(`undash: http://${host}:${port}/  (image: ${process.env.AGL_IMAGE_URL ? imageUrl : image})`));
+server.listen(port, host, () => console.log(`undash: http://${host}:${port}/  (image: ${process.env.AGL_IMAGE_URL ? imageUrl : image}; AGL gets ${guest.cpus ?? "up to 4"} CPU(s), ${guest.memory ?? 2048} MiB${guest.disk ? `, a ${guest.disk} GiB disk` : ""})`));

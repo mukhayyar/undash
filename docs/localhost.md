@@ -90,6 +90,18 @@ after changing anything.
   only on localhost or over HTTPS. Over `http://192.168.x.y` it still boots, on one CPU, slowly.
   To show it to other people, see [Put it on a website](hosting.md).
 - **Another port:** `node bin/undash.mjs serve work/agl-qt.erofs --port 9000`.
+- **CPU, memory and storage** for AGL are options of the command:
+
+  ```sh
+  node serve.mjs --image image/agl.erofs --cpus 2 --memory 3072 --disk 8
+  ```
+
+  `--cpus` is the number of CPUs (1 to 16; the default is half of the visitor's cores, at most 4),
+  `--memory` the guest's memory in MiB (512 to 4096, default 2048: a 32-bit guest cannot use more
+  than 4 GiB) and `--disk` a disk in GiB that the browser keeps in the site's storage (default
+  none; without it, what AGL writes lives in its memory, about 1 GB). With Docker, set `AGL_CPUS`,
+  `AGL_MEMORY` and `AGL_DISK`. It all runs in the visitor's browser, so these are what their
+  machine is asked for, not your server. A visitor can still override them in the address.
 - **Page options** go in the URL: `?init=shell` (a shell in seconds, no UI), `?mem=3072` (guest
   memory in MiB), `?cpus=2`, `?gpu=0` (software drawing), `?net=0`, `?sound=0`, `?demo=flutter`.
 - **Change the page:** edit `web/main.js`, `web/index.html` or `web/style.css` and reload. No build step.

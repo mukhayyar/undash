@@ -93,7 +93,7 @@ async function boot() {
 	}
 	const isolated = globalThis.crossOriginIsolated === true;
 	const wantGl = q.get("gl") !== "0";
-	const cpus = isolated ? Math.max(1, Math.min(Number(q.get("cpus")) || Math.min(4, (navigator.hardwareConcurrency || 2) >> 1), 16)) : 1;
+	const cpus = isolated ? Math.max(1, Math.min(Number(q.get("cpus")) || config.cpus || Math.min(4, (navigator.hardwareConcurrency || 2) >> 1), 16)) : 1;
 	// GPU drawing (the default where the browser has WebGL 2): AGL's compositor and its OpenGL apps
 	// render through the guest's virtio-gpu on this machine's GPU. ?gpu=0: everything in software.
 	const hasWebGl2 = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
@@ -113,7 +113,7 @@ async function boot() {
 	// start, so a restart still begins from the image, unless ?keep=1 asks to keep the changes.
 	// On by default (8 GiB) for the image with an app store, which needs the room; ?disk=N gives any
 	// image an N GiB disk, ?disk=0 none.
-	const wantDisk = q.has("disk") ? Number(q.get("disk")) || 0 : demo === "app-market" ? 8 : 0;
+	const wantDisk = q.has("disk") ? Number(q.get("disk")) || 0 : config.disk ?? (demo === "app-market" ? 8 : 0);
 	const diskGiB = !wantDisk || !useWorker || typeof navigator.storage?.getDirectory !== "function" ? 0 : Math.max(1, Math.min(wantDisk, 64));
 	const keep = diskGiB > 0 && q.get("keep") === "1";
 	const diskName = `undash-${(demo || "image").replace(/[^a-z0-9]/g, "")}`;
@@ -126,7 +126,7 @@ async function boot() {
 		// The site's own kernel (WiFi and CAN: kernel/), unless ?kernel=stock asks for unkernel's.
 		...(config.kernel && q.get("kernel") !== "stock" ? { kernel: new URL(config.kernel, location.href).href, kernelFetch: { cache: "default" } } : {}),
 		cmdline: `console=hvc0 rdinit=/init kw.user=root${mode}${extra}`,
-		memoryMiB: Number(q.get("mem")) || 2048,
+		memoryMiB: Number(q.get("mem")) || config.memory || 2048,
 		memoryFallbackMiB: [1536, 1024],
 		// Compressed swap in memory: under pressure the guest slows down instead of killing apps.
 		zram: q.get("zram") !== "0",
