@@ -151,8 +151,22 @@ async function boot() {
 	}
 	requestAnimationFrame(draw);
 	wireInput(vm);
+	fixups(vm);
 	try { panel(vm, { config, images, demo, audio: dev.audio, gpu, relayUrl, cpus: vm.stats().cpus ?? cpus, log: (m) => console.log(m) }); }
 	catch (e) { console.warn("panel", e); }
+}
+
+// Settings a newer image carries in its files (image/overlay/), applied at boot to an image built
+// before them, so that the page and the image need not be released together.
+async function fixups(vm) {
+	if (q.get("init") === "shell") return;
+	const term = "/run/systemd/system/agl-app@org.freedesktop.weston.wayland-terminal.service.d";
+	const script = `[ -e /etc/systemd/system/agl-app@org.freedesktop.weston.wayland-terminal.service.d/zz-unkernel.conf ] && exit 0
+mkdir -p ${term} && printf '[Service]\\nPrivateNetwork=false\\n' > ${term}/zz-unkernel.conf && systemctl daemon-reload`;
+	for (let i = 0; i < 60; i++) {   // the terminal server starts during the boot
+		try { await vm.exec("sh", ["-c", script], { user: "root", timeout: 15000 }); return; }
+		catch { await new Promise((r) => setTimeout(r, 3000)); }
+	}
 }
 
 function wireInput(vm) {

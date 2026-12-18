@@ -46,6 +46,7 @@ details, including every file undash adds to an image and why.
 | | |
 | --- | --- |
 | [Run it on your own machine](docs/localhost.md) | the tutorial: from `git clone` to AGL on `localhost` in five minutes |
+| [Explore AGL](docs/explore.md) | a guided tour for learners: services, how apps start, vehicle signals, all from the console |
 | [Run your own AGL image](docs/your-image.md) | which images work, building one, `prepare` / `check` / `serve`, troubleshooting |
 | [Put it on a website](docs/hosting.md) | what the host must provide, Cloudflare R2, Docker, embedding |
 | [How it works](docs/how-it-works.md) | what undash changes in an image and why, the page, the boot |
@@ -53,36 +54,43 @@ details, including every file undash adds to an image and why.
 
 ## Quick start
 
-Needs Linux with Node 24.20+, `xz`, and e2fsprogs (`debugfs`, `e2label`). No root.
+Needs Node 24.20+, `git` and `curl`. No root. ([The tutorial](docs/localhost.md) goes step by step;
+to start from AGL's own files or your build instead, see [Run your own AGL image](docs/your-image.md).)
 
 ```sh
 git clone https://github.com/mukhayyar/undash && cd undash && npm install
 
-# AGL's ready-made demo for QEMU aarch64 (679 MiB; their server is slow, this fetches in parallel)
-image/fetch.sh work
-node bin/undash.mjs prepare work/agl-qt.ext4.xz -o work/agl.ext4
+image/fetch-demo.sh qt work/agl.erofs      # a ready-to-boot image, 1.1 GB
 
-node bin/undash.mjs check work/agl.ext4 --screenshot home.png
+node bin/undash.mjs check work/agl.erofs --screenshot home.png
 #   undash: Automotive Grade Linux 22.91.0 (walleye) answers after 16 s
-#   undash: system is running after 101 s; agl-compositor=active homescreen=active launcher=active
+#   undash: system is running after 69 s; agl-compositor=active homescreen=active launcher=active
 #   undash: screenshot home.png (1080x1920)
 
-node bin/undash.mjs serve work/agl.ext4       # open http://127.0.0.1:8080/
+node bin/undash.mjs serve work/agl.erofs --net    # open http://127.0.0.1:8080/
 ```
 
 `check` exits 0 when systemd reports the system `running`, so it works as a smoke test in CI.
 
 ## What to expect
 
-Measured on 2026-12-17 with AGL 22.91.0 (walleye) `agl-ivi-demo-qt` for qemuarm64 on unkernel
-0.3.0-261211, on a 4-core arm64 server:
+Measured on 2026-12-18 with AGL 22.91.0 (walleye) on unkernel 0.3.0-261211, on a 4-core arm64
+server without a GPU ([What works](docs/compatibility.md) has the full table):
 
-- systemd reaches `graphical.target` with no failed units; the homescreen and launcher draw, and
-  tapping a tile opens the app (HVAC tested).
-- A cold boot takes about 100 s in Node and 2 to 2.5 minutes in Chromium. User space is emulated, so
-  it is slow next to QEMU with KVM; it is for looking at a build, not for benchmarks.
-- The page reads the image lazily: a boot to the homescreen fetched 275 MiB of the 1.1 GiB erofs image.
-- Rendering is in software. No sound, guest network or CAN bus yet ([What works](docs/compatibility.md)).
+- Both of AGL's demo images run: `agl-ivi-demo-qt` and `agl-ivi-demo-flutter`. systemd reaches
+  `graphical.target` with no failed units; apps open and respond to the pointer and keyboard.
+- AGL draws on the visitor's GPU through WebGL 2 where the browser has it, in software elsewhere.
+  The Flutter demo needs the GPU mode.
+- With the site's relay on, AGL has internet access: `ping 1.1.1.1` and `curl` work in its terminal.
+- A **Controls** dialog on the page shows and switches internet, sound, Bluetooth, USB and graphics.
+- A cold boot takes one and a half to two minutes. User space is emulated, so it is slow next to
+  QEMU with KVM; it is for looking at a build and learning AGL, not for benchmarks.
+- No WiFi and no CAN bus yet: both need a kernel variant.
+
+<p align="center">
+  <img src="docs/flutter.png" width="30%" alt="AGL's Flutter demo: gauges for RPM, speed and fuel, tyre pressures, a navigation bar">
+  <img src="docs/apps.png" width="66%" alt="Seven screens of the Qt demo: launcher, HVAC, dashboard, media player, navigation, settings, radio">
+</p>
 
 ## Credits
 

@@ -19,7 +19,7 @@ link() { printf 'rm %s\nsymlink %s %s\n' "$1" "$1" "$2" >> "$cmds"; } # link NAM
 : > "$cmds"
 # Only directories that are missing: debugfs leaks an inode when asked to mkdir one that exists,
 # which would make a second run of this script corrupt the image.
-for d in /usr/local /usr/local/sbin /etc/systemd /etc/systemd/system /etc/systemd/system/multi-user.target.wants /etc/systemd/system/agl-compositor.service.d /etc/systemd/system/seatd.service.d /etc/systemd/system.conf.d; do
+for d in /usr/local /usr/local/sbin /etc/systemd /etc/systemd/system /etc/systemd/system/multi-user.target.wants /etc/systemd/system/agl-compositor.service.d /etc/systemd/system/seatd.service.d /etc/systemd/system.conf.d /etc/systemd/system/agl-app@org.freedesktop.weston.wayland-terminal.service.d; do
 	debugfs -R "stat $d" "$img" 2>/dev/null | grep -q 'Type: directory' || printf 'mkdir %s\n' "$d" >> "$cmds"
 done
 put "$tmp/kw-distro" /usr/lib/kw-distro 0100644
@@ -35,6 +35,7 @@ put "$ov/weston.ini" /etc/xdg/weston/weston.ini 0100644
 put "$ov/seatd-unkernel.conf" /etc/systemd/system/seatd.service.d/10-unkernel.conf 0100644
 put "$ov/system-unkernel.conf" /etc/systemd/system.conf.d/10-unkernel.conf 0100644
 put "$ov/undash-compositor" /usr/local/sbin/undash-compositor 0100755
+put "$ov/terminal-network.conf" /etc/systemd/system/agl-app@org.freedesktop.weston.wayland-terminal.service.d/zz-unkernel.conf 0100644
 link /etc/systemd/system/multi-user.target.wants/kw-console.service /etc/systemd/system/kw-console.service
 link /etc/systemd/system/multi-user.target.wants/kw-tty.service /etc/systemd/system/kw-tty.service
 # No audit subsystem in the kernel; core dumps of a crash-looping service cost seconds of emulated CPU

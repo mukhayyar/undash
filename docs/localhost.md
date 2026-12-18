@@ -66,6 +66,7 @@ Things to try:
 - **Dashboard**, **Settings**, **Radio**, **Mediaplayer**, **Navigation**.
 - The **console** under the log is a root shell on the same system. Type `uname -a`,
   `systemctl status homescreen`, `free -m` or `ping -c 3 1.1.1.1` and press Enter.
+  [Explore AGL](explore.md) is a guided tour from there.
 - **Fullscreen** (top right) shows only the AGL display.
 
 To stop: close the tab (that is the whole machine), and Ctrl-C in the terminal for the server.
