@@ -65,7 +65,12 @@ function flushConsole() {
 
 // Several images (config.images, name -> URL): a switch in the header; ?demo=NAME picks one.
 const images = config.images ?? {};
-const demo = q.get("demo") in images ? q.get("demo") : Object.keys(images).find((n) => images[n] === config.image) ?? Object.keys(images)[0];
+// Without ?demo, the site's default image; except that the Flutter demo cannot draw without the GPU
+// mode, so a browser without WebGL 2 (or ?gpu=0, ?gl=0) gets the Qt one when the site has it.
+const canGpu = q.get("gl") !== "0" && q.get("gpu") !== "0" && (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
+let fallback = Object.keys(images).find((n) => images[n] === config.image) ?? Object.keys(images)[0];
+if (fallback === "flutter" && !canGpu && "qt" in images) fallback = "qt";
+const demo = q.get("demo") in images ? q.get("demo") : fallback;
 if (Object.keys(images).length > 1) {
 	const nav = $("demos");
 	for (const name of Object.keys(images)) {
