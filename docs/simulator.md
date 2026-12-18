@@ -13,6 +13,8 @@ how a value gets from a car's CAN bus to an app on the screen.
 | **Drive it yourself** | arrow keys or W A S D (on a touch screen: the buttons on the map). Hold brake at a standstill to reverse. Q and E indicate, H is the hazard lights, R puts the car back on the nearest road |
 | **Parked** | engine off; nothing is sent to AGL |
 | **Start in** | Jakarta, Tokyo, Berlin, San Francisco, London or Yokohama. The car starts on the nearest road |
+| **Car** | five cars with their own engine, gearbox, weight, tank and tyres: a family sedan, a city hatchback, a diesel SUV, a sports coupé and an electric hatchback (no gears, charges instead of refuelling, wins energy back when it slows) |
+| **Fuel is used** | as in a real car, or 20 (the default) or 100 times faster, so that the gauge moves while you watch |
 | **Refuel** | the car stops (Auto drive pulls up by itself) and the tank fills; the dashboard's fuel gauge and range follow. An empty tank stops the engine |
 | **Puncture the front left tyre** | its pressure falls on AGL's Home page; press again to repair |
 | **Child lock** | the two rear-door locks on AGL's Home page |
@@ -26,6 +28,17 @@ fan, and below the outside temperature only with the A/C on. AGL's Home page sho
 AGL's **Navigation** app opens at the place the simulator's car is in (undash keeps
 `/etc/naviconfig.ini` at the car's position). The app has no input for a live position: in AGL it
 is the navigation app that *produces* the position signals, so its marker does not follow the car.
+
+### How fuel is worked out
+
+The tank holds litres, not a percentage. Each moment the model works out the power the car needs
+(rolling resistance and air drag at its speed, plus what speeding up takes for a car of its weight)
+and burns fuel for it, with a little more for idling and none on the overrun (foot off the
+accelerator, in gear). Below the map you see the litres left, the consumption now and on average
+in L/100 km, and the range, which is the fuel left divided by what this trip has actually used,
+as a real trip computer does. Hard acceleration and speed cost fuel; a steady 50 km/h is cheap.
+Under 10 % the map says so; an empty tank stops the engine until you refuel. AGL's dashboard gets
+the level and the range.
 
 ## How a value reaches the dashboard
 

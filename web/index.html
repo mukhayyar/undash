@@ -80,6 +80,11 @@
 					<button id="car-lock-r" type="button" aria-pressed="true">Child lock, right door</button>
 					<label class="place">Outside <input id="car-outside" type="range" min="-10" max="45" step="1"> <output id="car-outside-out"></output></label>
 				</div>
+				<div class="row">
+					<label class="place">Car <select id="car-type"></select></label>
+					<label class="place">Fuel is used <select id="car-fuelrate"><option value="1">as in a real car</option><option value="20" selected>20 times faster</option><option value="100">100 times faster</option></select></label>
+				</div>
+				<p id="car-fuel-info" class="hint"></p>
 				<p id="car-climate" class="hint">Open the HVAC page in AGL and set a temperature and the fan: the cabin temperature here and on AGL's Home page follows.</p>
 			</fieldset>
 			<fieldset id="drive-via">

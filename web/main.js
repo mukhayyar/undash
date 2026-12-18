@@ -205,7 +205,13 @@ mkdir -p ${term} && printf '[Service]\\nPrivateNetwork=false\\n' > ${term}/zz-un
 			// agl-osk-injectd (an on-screen keyboard helper in some images) needs /dev/uinput, which this kernel
 			// lacks: it would restart every two seconds for ever. Stop it for this boot.
 			const osk = "[ -e /dev/uinput ] || { systemctl cat agl-osk-injectd.service >/dev/null 2>&1 && systemctl mask --runtime --now agl-osk-injectd.service >/dev/null 2>&1; }";
-			await vm.exec("sh", ["-c", `${keys}\n${osk}\n${script}`], { user: "root", timeout: 30000 });
+			// Memory: this kernel cannot move pages to make a large block, and its graphics driver needs
+			// blocks of 512 KB (a draw's command buffer). After a big download most memory is file cache in
+			// small pieces, the allocation fails ("page allocation failure: order:7") and the app's window
+			// stays black. Keep more memory free, and when large blocks run out, give the file cache back.
+			const mem = `sysctl -qw vm.min_free_kbytes=131072 2>/dev/null
+systemctl is-active -q undash-mem.service 2>/dev/null || systemd-run --quiet --unit undash-mem --description "undash: keep large memory blocks free" sh -c 'while sleep 10; do set -- $(grep Normal /proc/buddyinfo); shift 4; [ $(( \${8:-0} + \${9:-0} + \${10:-0} + \${11:-0} )) -lt 12 ] && { sync; echo 1 > /proc/sys/vm/drop_caches; }; done' 2>/dev/null`;
+			await vm.exec("sh", ["-c", `${keys}\n${osk}\n${mem}\n${script}`], { user: "root", timeout: 30000 });
 			return;
 		}
 		catch { await new Promise((r) => setTimeout(r, 3000)); }

@@ -2,7 +2,7 @@
 // map's roads (roads.js). Its speed, engine speed, gear, indicators, fuel, range, temperatures,
 // tyre pressures and position go to AGL four times a second, through guest/drive.py, which puts
 // them into the KUKSA databroker (directly, or as CAN frames). AGL's dashboard follows.
-import { buildRoads } from "./roads.js";
+import { buildRoads, SPEEDS } from "./roads.js";
 const $ = (id) => document.getElementById(id);
 const DIR = "/run/undash";
 const STYLE = "https://tiles.openfreemap.org/styles/liberty";   // OpenStreetMap data, no key needed
@@ -14,7 +14,17 @@ const PLACES = {
 const KY = 111320, RAD = Math.PI / 180;
 const turnTo = (to, from) => ((to - from + 540) % 360) - 180;   // degrees, right positive
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const GEARS = [3.6, 2.1, 1.4, 1.0, 0.78, 0.62], K_RPM = 38, IDLE = 750, REDLINE = 6200;
+// The cars. accel: km/h per second at full throttle from rest; k: engine rpm per km/h in top-ratio terms
+// (rpm = km/h x gear ratio x k); mass in kg; cda: drag area in m2; tank in litres (kWh for the electric
+// car); lpk: litres of fuel per kWh at the wheels; idle: litres an hour at idle; rated: a usual
+// consumption per 100 km, used for the range until the car has driven a little; tyres: kPa cold.
+const CARS = {
+	sedan: { name: "Family sedan, 2.0 petrol", accel: 17, top: 205, gears: [3.6, 2.1, 1.4, 1.0, 0.78, 0.62], k: 38, idle: 750, red: 6200, mass: 1450, cda: 0.66, tank: 55, lpk: 0.30, idleLph: 0.8, rated: 7, tyres: [220, 216, 217, 222], colour: "#f2f3f5" },
+	hatch: { name: "City hatchback, 1.2 petrol", accel: 12, top: 170, gears: [3.7, 2.1, 1.4, 1.03, 0.82], k: 41, idle: 800, red: 6000, mass: 1050, cda: 0.62, tank: 37, lpk: 0.29, idleLph: 0.6, rated: 5.5, tyres: [220, 220, 210, 210], colour: "#ffd166" },
+	suv: { name: "SUV, 2.5 diesel", accel: 14, top: 190, gears: [4.0, 2.3, 1.5, 1.05, 0.8, 0.65], k: 30, idle: 700, red: 4500, mass: 2050, cda: 0.95, tank: 75, lpk: 0.25, idleLph: 0.9, rated: 8.5, tyres: [240, 240, 250, 250], colour: "#9db4c0" },
+	sport: { name: "Sports coupé, 3.0 turbo petrol", accel: 30, top: 270, gears: [3.2, 2.0, 1.45, 1.1, 0.9, 0.72], k: 36, idle: 900, red: 7400, mass: 1550, cda: 0.60, tank: 60, lpk: 0.33, idleLph: 1.2, rated: 11, tyres: [230, 230, 250, 250], colour: "#ef476f" },
+	ev: { name: "Electric hatchback, 58 kWh", ev: true, accel: 24, top: 160, gears: [1], k: 85, idle: 0, red: 14000, mass: 1650, cda: 0.60, tank: 58, rated: 16, tyres: [250, 250, 250, 250], colour: "#7ae582" },
+};
 
 const PATHS = {
 	vss: [
@@ -52,7 +62,9 @@ export function drive(vm, { log }) {
 	const modes = { park: $("drive-park"), auto: $("drive-auto"), manual: $("drive-manual") };
 	// x east and y north of the place's origin, in metres; heading in degrees clockwise from north
 	const car = { x: 0, y: 0, lat: 0, lon: 0, heading: 0, speed: 0, rpm: 0, gear: 0, fuel: 70, left: false, right: false, hazard: false,
-		rev: false, outside: 24, inside: 24, warm: 0, flat: 0, locks: [false, true], fuelling: false };
+		rev: false, outside: 24, inside: 24, warm: 0, flat: 0, locks: [false, true], fuelling: false,
+		units: 0, range: 0, use: null, tripKm: 0, tripUse: 0 };   // units: litres (or kWh) in the tank
+	let spec = CARS.sedan, fuelRate = 20;   // fuelRate: how many times faster than real the tank empties
 	let climate = null;   // what AGL's HVAC page has set, once the feed has read it
 	const input = { gas: 0, brake: 0, steer: 0 };     // what the driver (or the autopilot) asks for
 	const pedal = { gas: 0, brake: 0, steer: 0 };     // what the car does: pedals and wheel move, they do not jump
@@ -85,7 +97,7 @@ export function drive(vm, { log }) {
 		const [lat, lon, heading, outside] = PLACES[name];
 		Object.assign(origin, { lat, lon, kx: KY * Math.cos(lat * RAD) });
 		Object.assign(car, { x: 0, y: 0, lat, lon, heading, speed: 0, outside, inside: outside, warm: 0 });
-		camB = heading; roads = null; route.pts = []; wantSnap = true;
+		camB = heading; roads = null; route.pts = []; wantSnap = true; atlas.clear();
 		route.goal = route.arrived = false; destPin?.remove(); $("drive-clear").hidden = true;
 		$("car-outside").value = outside; $("car-outside-out").textContent = `${outside} °C`;
 		if (map) map.jumpTo(camera());
@@ -103,6 +115,16 @@ export function drive(vm, { log }) {
 
 	// ---- the car's own switches
 	$("car-refuel").onclick = () => { car.fuelling = !car.fuelling && car.fuel < 99.5; };
+	const pickCar = (key) => {
+		const level = car.units && spec.tank ? car.units / spec.tank : 0.7;
+		spec = CARS[key] ?? CARS.sedan;
+		Object.assign(car, { units: spec.tank * level, fuel: level * 100, gear: 0, rpm: 0, tripKm: 0, tripUse: 0, use: null });
+		document.querySelector("#drive-car rect").setAttribute("fill", spec.colour);
+	};
+	for (const [key, c] of Object.entries(CARS)) $("car-type").append(new Option(c.name, key));
+	$("car-type").onchange = (e) => pickCar(e.target.value);
+	$("car-fuelrate").onchange = (e) => { fuelRate = Number(e.target.value) || 1; };
+	pickCar("sedan");
 	$("car-puncture").onclick = (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); car.puncture = on; };
 	for (const [i, id] of [[0, "car-lock-l"], [1, "car-lock-r"]]) $(id).onclick = (e) => { car.locks[i] = !car.locks[i]; e.currentTarget.setAttribute("aria-pressed", String(car.locks[i])); };
 	$("car-outside").oninput = (e) => { car.outside = Number(e.target.value); $("car-outside-out").textContent = `${car.outside} °C`; };
@@ -228,11 +250,29 @@ export function drive(vm, { log }) {
 	// than the car turns, which is what makes a turn look like one.
 	const camera = () => ({ center: toLL(car.x, car.y), bearing: camB, pitch: 62, zoom: 18.3 - Math.min(1.1, Math.abs(car.speed) / 100),
 		padding: { top: Math.round($("drive-view").clientHeight * 0.42), bottom: 0, left: 0, right: 0 } });
+	// Every road the map has shown since the place was chosen, in metres: what a route to a destination
+	// is found on. The roads round the car are added as it drives and the ones under the overview as it
+	// is moved about, so the car and the destination need not be on the screen together.
+	const atlas = new Map();
+	function harvest(feats) {
+		if (atlas.size > 150000) atlas.clear();
+		for (const f of feats) {
+			const cls = f.properties?.class, g = f.geometry;
+			if (!SPEEDS[cls] || !g) continue;
+			for (const line of g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : []) {
+				if (line.length < 2) continue;
+				const xy = line.map(toXY), a = xy[0], b = xy.at(-1);
+				const key = `${Math.round(a[0])},${Math.round(a[1])},${Math.round(b[0])},${Math.round(b[1])},${xy.length}`;
+				if (!atlas.has(key)) atlas.set(key, { properties: { class: cls, oneway: f.properties.oneway }, geometry: { type: "LineString", coordinates: xy } });
+			}
+		}
+	}
+	const look = () => { try { return map.querySourceFeatures(roadSrc, { sourceLayer: "transportation" }); } catch { return []; } };
 	function refreshRoads() {
 		if (!mapReady) return false;
-		let feats = [];
-		try { feats = map.querySourceFeatures(roadSrc, { sourceLayer: "transportation" }); } catch { return false; }
+		const feats = look();
 		if (!feats.length) return false;
+		harvest(feats);
 		const built = buildRoads(feats, toXY, (x, y) => Math.abs(x - car.x) < 900 && Math.abs(y - car.y) < 900);
 		if (built.size < 2) return false;
 		roads = built; roadsAt = { x: car.x, y: car.y };
@@ -252,22 +292,21 @@ export function drive(vm, { log }) {
 			carPin ??= new ML.Marker({ element: Object.assign(document.createElement("div"), { className: "car-pin" }) });
 			carPin.setLngLat(toLL(car.x, car.y)).addTo(map);
 			map.easeTo({ center: toLL(car.x, car.y), zoom: 14.6, pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 600 });
-			tip("Click a place on the map: the car drives there. Drag to look around.");
+			tip("Click a place on the map: the car drives there. Drag the map to go further; the car need not stay in view.");
 		} else { carPin?.remove(); map.jumpTo(camera()); tip(""); }
 	}
 	$("drive-overview").onclick = () => { if (!mapReady) return note("The map has not loaded yet.", "bad"); setOverview(!overview); };
 	function setDest([x, y]) {
-		let feats = [];
-		try { feats = map.querySourceFeatures(roadSrc, { sourceLayer: "transportation" }); } catch {}
-		const all = buildRoads(feats, toXY);   // every road the map has loaded, not only those near the car
+		harvest(look());
+		const all = buildRoads([...atlas.values()], (p) => p);   // every road seen so far, not only those on the screen
 		const from = all.nearest(car.x, car.y, 300), to = all.nearest(x, y, 300);
-		if (!from || !to) return tip(to ? "The car is not on this part of the map: move the map so both show." : "No road near that place.");
+		if (!from || !to) return tip(to ? "No road known near the car yet. Try again in a moment." : "No road near that place.");
 		// leave along the road the car is on, in the direction it faces, and arrive at the nearer end of the road clicked
 		const A = all.nodes[from.a], B = all.nodes[from.b];
 		const ahead = Math.cos(turnTo(bearing(A.x, A.y, B.x, B.y), car.heading) * RAD) >= 0 ? from.b : from.a;
 		const last = to.t < 0.5 ? to.a : to.b;
 		const ids = all.path(ahead, last) ?? all.path(ahead === from.a ? from.b : from.a, last);
-		if (!ids) return tip("No way there on the roads the map shows. Try a place nearer, or move the map so the roads between show.");
+		if (!ids) return tip("No way there on the roads seen so far. Drag the map from the car towards the place, so the roads between load, and click again.");
 		const pts = [{ x: from.x, y: from.y, d: 0, speed: 30 }];
 		const add = (px, py, speed) => { const p = pts.at(-1), len = Math.hypot(px - p.x, py - p.y); if (len > 0.05) pts.push({ x: px, y: py, d: p.d + len, speed }); };
 		for (let i = 0; i < ids.length; i++) {
@@ -330,8 +369,11 @@ export function drive(vm, { log }) {
 					paint: { "line-color": "#2f6bff", "line-opacity": 0.5, "line-width": 9 } }, layers.find((l) => l.type === "symbol")?.id);
 				mapReady = true;
 			});
+			let seenAt = 0;   // in the overview, note the roads of every tile that arrives while the map is dragged
+			map.on("sourcedata", () => { if (overview && mapReady && performance.now() - seenAt > 400) { seenAt = performance.now(); harvest(look()); } });
 			map.on("idle", () => {   // tiles are in: the roads can be read
 				if (!mapReady) return;
+				if (overview) harvest(look());
 				if (!roads || wantSnap) refreshRoads();
 				if (wantSnap && roads && mode === "park" && seed()) { wantSnap = false; map.jumpTo(camera()); }
 			});
@@ -383,15 +425,14 @@ export function drive(vm, { log }) {
 		try { await f.writer.close(); } catch {}
 		setTimeout(() => { try { if (!f.dead) f.proc.kill(); } catch {} }, 4000);
 	}
-	const TYRES = [220, 216, 217, 222];   // kPa when cold: front left, front right, rear left, rear right
 	setInterval(() => {   // four lines a second; never queue behind a slow guest
 		const f = feed;
 		if (!f || f.dead || f.pending || mode === "park") return;
 		f.pending = true;
 		const line = { speed: Math.round(car.speed), rpm: Math.round(car.rpm), gear: car.gear, left: car.left, right: car.right, hazard: car.hazard,
-			fuel: Math.round(car.fuel), range: Math.round(car.fuel * 4.3), lat: car.lat, lon: car.lon, heading: Math.round(car.heading),
+			fuel: Math.round(car.fuel), range: Math.round(car.range), lat: car.lat, lon: car.lon, heading: Math.round(car.heading),
 			outside: Math.round(car.outside), inside: Math.round(car.inside), locks: car.locks,
-			tyres: TYRES.map((t, i) => Math.round(t + car.warm * (i < 2 ? 14 : 11) - (i === 0 ? car.flat : 0))) };
+			tyres: spec.tyres.map((t, i) => Math.round(t + car.warm * (i < 2 ? 14 : 11) - (i === 0 ? car.flat : 0))) };
 		f.writer.write(`${JSON.stringify(line)}\n`).catch(() => { f.dead = true; }).finally(() => { f.pending = false; });
 	}, 250);
 
@@ -489,6 +530,7 @@ export function drive(vm, { log }) {
 	$("drive-map").addEventListener("pointerdown", () => $("drive-map").focus());
 
 	// ---- the car model, every animation frame
+	let infoAt = 0, speedWas = 0;
 	let last = performance.now(), blinkT = 0, slow = 0, mapAt = 0, checkAt = 0, lineAt = 0, offRoad = false, revHold = 0, autoSteer = false;
 	function step(now) {
 		const dt = Math.min(0.3, (now - last) / 1000);
@@ -499,6 +541,7 @@ export function drive(vm, { log }) {
 			autoSteer = routed;
 			// pedals and wheel move towards what is asked: quick, but not instant
 			if (car.fuel <= 0) input.gas = 0;   // an empty tank
+			speedWas = car.speed;
 			pedal.gas += (input.gas - pedal.gas) * Math.min(1, dt * 7);
 			pedal.brake += (input.brake - pedal.brake) * Math.min(1, dt * 12);
 			pedal.steer += (input.steer - pedal.steer) * Math.min(1, dt * (input.steer === 0 || input.steer * pedal.steer < 0 ? 7 : 3.4));
@@ -509,22 +552,23 @@ export function drive(vm, { log }) {
 				car.speed = clamp(car.speed + a * dt, -25, 0);
 				if (car.speed === 0 && input.gas && !input.brake) car.rev = false;
 			} else {
-				let a = pedal.gas * 17 * (1 - car.speed / 205) - pedal.brake * 32 - 0.5 - 0.00016 * car.speed ** 2;
+				let a = pedal.gas * spec.accel * (1 - car.speed / (spec.top + 5)) - pedal.brake * 32 - 0.5 - 0.00016 * car.speed ** 2;
 				if (offRoad && car.speed > 25) a -= (car.speed - 25) * 0.9;   // grass and kerbs slow a car down
-				car.speed = clamp(car.speed + a * dt, 0, 200);
+				car.speed = clamp(car.speed + a * dt, 0, spec.top);
 			}
 			const v = Math.abs(car.speed), ms = v / 3.6;
 			if (car.speed < 0 || car.rev) car.gear = -1;
 			else if (v < 0.5) car.gear = 0;
 			else {
 				if (car.gear < 1) car.gear = 1;
-				const r = v * GEARS[car.gear - 1] * K_RPM;
-				if (r > 2600 + 2800 * pedal.gas && car.gear < GEARS.length) car.gear++;
+				car.gear = Math.min(car.gear, spec.gears.length);
+				const r = v * spec.gears[car.gear - 1] * spec.k;
+				if (r > spec.red * (0.42 + 0.45 * pedal.gas) && car.gear < spec.gears.length) car.gear++;
 				else if (r < 1350 && car.gear > 1) car.gear--;
 			}
-			const ratio = car.gear > 0 ? GEARS[car.gear - 1] : GEARS[0];
-			const target = Math.max(IDLE + (v < 3 ? 2400 * pedal.gas : 0), v * ratio * K_RPM);
-			car.rpm += (Math.min(REDLINE, target) - car.rpm) * Math.min(1, dt * 6);
+			const ratio = car.gear > 0 ? spec.gears[car.gear - 1] : spec.gears[0];
+			const target = Math.max(spec.idle + (v < 3 && !spec.ev ? 2400 * pedal.gas : 0), v * ratio * spec.k);
+			car.rpm += (Math.min(spec.red, target) - car.rpm) * Math.min(1, dt * 6);
 			if (routed) followRoute(dt);
 			else {
 				// steering as a car's: the front wheels turn up to 34°, less the faster it goes (what the tyres can hold)
@@ -534,7 +578,21 @@ export function drive(vm, { log }) {
 				car.x += metres * Math.sin(h); car.y += metres * Math.cos(h);
 			}
 			[car.lon, car.lat] = toLL(car.x, car.y);
-			car.fuel = Math.max(0, car.fuel - (0.0015 + 0.012 * pedal.gas) * dt);
+			// Fuel. The power the car needs: rolling resistance and air drag at this speed, plus what speeding
+			// up takes. A petrol or diesel engine burns fuel for that power and a little at idle, and none on
+			// the overrun (foot off, in gear, above a crawl); the electric car draws that power from the
+			// battery and puts some back when it slows.
+			const accel = dt > 0 ? (car.speed - speedWas) / 3.6 / dt : 0;   // m/s2
+			const kW = ((spec.mass * 9.81 * 0.012 + 0.6 * spec.cda * ms * ms) * ms + Math.max(0, spec.mass * accel * ms)) / 1000 / 0.9;
+			const perHour = spec.ev ? kW / 0.9 + 0.5 + Math.min(0, spec.mass * accel * ms / 1000 * 0.6)
+				: pedal.gas < 0.03 && v > 15 && accel <= 0 ? 0 : spec.idleLph + kW * spec.lpk;
+			car.units = clamp(car.units - perHour * dt / 3600 * fuelRate, 0, spec.tank);
+			car.fuel = car.units / spec.tank * 100;
+			car.tripKm += ms * dt / 1000; car.tripUse += perHour * dt / 3600;
+			const now100 = v > 3 ? perHour / v * 100 : null;
+			car.use = now100 === null ? null : (car.use ?? now100) + (now100 - (car.use ?? now100)) * Math.min(1, dt * 1.5);
+			const avg = car.tripKm > 0.3 ? clamp(car.tripUse / car.tripKm * 100, spec.rated * 0.4, spec.rated * 4) : spec.rated;
+			car.avg = avg; car.range = car.units / (avg * fuelRate) * 100;
 			car.warm += (Math.min(1, v / 90) - car.warm) * dt / 240;                 // tyres warm up over minutes
 			// the cabin: towards what AGL's HVAC page asks for, as fast as its fan blows; below the outside
 			// temperature only with the A/C on. Until the page has been read: a plain 22 °C.
@@ -551,7 +609,8 @@ export function drive(vm, { log }) {
 				if (mapReady && (far || (routed && route.pts.at(-1).d - route.s < 150))) refreshRoads();
 				if (mode === "auto" && roads && route.pts.length < 2) seed();
 				offRoad = mode === "manual" && !!roads && !roads.nearest(car.x, car.y, 13);
-				if (!overview) tip(car.fuelling ? (Math.abs(car.speed) < 1 ? "Refuelling…" : "Stopping to refuel") : car.fuel <= 0 ? "Out of fuel. Press Refuel."
+				if (!overview) tip(car.fuelling ? (Math.abs(car.speed) < 1 ? (spec.ev ? "Charging…" : "Refuelling…") : `Stopping to ${spec.ev ? "charge" : "refuel"}`)
+					: car.fuel <= 0 ? (spec.ev ? "The battery is empty. Press Charge." : "Out of fuel. Press Refuel.") : car.fuel < 10 ? (spec.ev ? "Battery low" : "Fuel low")
 					: mode === "auto" ? (route.arrived ? "You have arrived." : "") : car.rev ? "Reverse" : offRoad ? "Off the road. Press R to go back to it." : "");
 				if (Math.hypot(car.x - navAt.x, car.y - navAt.y) > 150) syncNav();
 				if (climate) showClimate();
@@ -565,9 +624,17 @@ export function drive(vm, { log }) {
 			car.warm += (0 - car.warm) * dt / 300;
 		}
 		// the things that happen parked or not: fuel going in, a tyre going down
-		if (car.fuelling && Math.abs(car.speed) < 1) { car.fuel = Math.min(100, car.fuel + 9 * dt); if (car.fuel >= 100) car.fuelling = false; }
+		if (car.fuelling && Math.abs(car.speed) < 1) { car.units = Math.min(spec.tank, car.units + spec.tank * 0.09 * dt); car.fuel = car.units / spec.tank * 100; if (car.units >= spec.tank) car.fuelling = false; }
+		if (mode === "park") car.range = car.units / ((car.avg ?? spec.rated) * fuelRate) * 100;
 		car.flat += ((car.puncture ? 125 : 0) - car.flat) * dt / (car.puncture ? 9 : 3);
-		put("car-refuel", car.fuelling ? "Stop refuelling" : "Refuel");
+		put("car-refuel", car.fuelling ? (spec.ev ? "Stop charging" : "Stop refuelling") : spec.ev ? "Charge" : "Refuel");
+		if (!$("drive").hidden && now - infoAt > 400) {
+			infoAt = now;
+			const u = spec.ev ? "kWh" : "L";
+			put("car-fuel-info", `${spec.ev ? "Battery" : "Tank"}: ${car.units.toFixed(1)} of ${spec.tank} ${u}. `
+				+ `Using ${mode === "park" ? "nothing (engine off)" : car.use === null ? (spec.ev ? "0.5 kW standing" : `${spec.idleLph} L an hour at idle`) : `${Math.max(0, car.use).toFixed(1)} ${u}/100 km now`}`
+				+ `, ${(car.avg ?? spec.rated).toFixed(1)} on average. Range ${Math.round(car.range)} km${fuelRate > 1 ? ` (with fuel used ${fuelRate} times faster)` : ""}. Trip ${car.tripKm.toFixed(1)} km.`);
+		}
 		blinkT += dt;
 		const blink = blinkT % 0.7 < 0.35;
 		$("car-l").dataset.on = (car.left || car.hazard) && blink ? "1" : "0";
@@ -578,7 +645,7 @@ export function drive(vm, { log }) {
 			icon.dataset.brake = mode !== "park" && (car.rev ? pedal.gas : pedal.brake) > 0.1 ? "1" : "0";
 			put("g-speed", Math.round(Math.abs(car.speed)));
 			put("g-rpm", mode === "park" ? 0 : Math.round(car.rpm / 20) * 20);
-			put("g-gear", mode === "park" ? "P" : car.gear < 0 ? "R" : car.gear === 0 ? "N" : car.gear);
+			put("g-gear", mode === "park" ? "P" : car.gear < 0 ? "R" : car.gear === 0 ? "N" : spec.ev ? "D" : car.gear);
 			put("g-fuel", Math.round(car.fuel));
 		}
 		requestAnimationFrame(step);

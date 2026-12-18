@@ -42,8 +42,10 @@ export async function createRelay(env = process.env, log = console.log) {
 		allow_private_ips: false,
 		allow_loopback_ips: false,
 		allow_udp_streams: true,
-		stream_limit_total: num(env.UNDASH_NET_STREAMS, 96),
-		stream_limit_per_host: 24,
+		// Per connection (one visitor's machine). A package manager fetches many files at once from
+		// one host (Flatpak from dl.flathub.org): 24 per host stalled its downloads ("throttled").
+		stream_limit_total: num(env.UNDASH_NET_STREAMS, 256),
+		stream_limit_per_host: num(env.UNDASH_NET_STREAMS_PER_HOST, 128),
 		dns_result_order: "ipv4first",
 		parse_real_ip: false,
 		wisp_motd: null,
