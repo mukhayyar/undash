@@ -21,8 +21,8 @@ unkernel 0.3.0-261211, Node 24.24, and headless Chrome for Testing 159 on a 4-co
 | Bluetooth (Web Bluetooth to `hci0`) | not tested | needs a Chromium browser on a machine with Bluetooth; low-energy devices only |
 | USB devices (WebUSB) | hub appears in AGL | passing a real device not tested |
 | KUKSA databroker, `databroker-cli` | works | read and publish a signal with the apps' tokens |
-| WiFi | no | no wireless support in the stock kernel; needs a kernel variant |
-| CAN, `vcan`, `kuksa-can-provider` | no | not in the stock kernel; needs a kernel variant |
+| WiFi (simulated) | yes, with the kernel from `kernel/` | `mac80211_hwsim`: connman scans, joins the simulated access point "undash" and gets an address by DHCP. It is a WiFi network inside the guest, not the host's WiFi; internet stays on the wired link |
+| CAN, `vcan`, `kuksa-can-provider` | yes, with the kernel from `kernel/` | the simulator sends frames on `can0`; the provider decodes them with AGL's DBC file into the databroker; `candump`/`cansend` work. No WiFi and no CAN with unkernel's stock kernel |
 | SELinux, audit, IPv6, kernel modules | no | not in the stock kernel |
 | `systemctl poweroff` from the guest | unclear | did not finish within the test's time in one run |
 | Firefox, Safari, phones, a real GPU | not tested | unkernel itself supports them; 2 GiB of guest memory may be too much for a phone (`?mem=1024`) |

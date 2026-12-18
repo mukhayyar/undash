@@ -4,7 +4,11 @@
 # and writes one JSON object per line to its stdin, a few times a second:
 #
 #   {"speed": 52.0, "rpm": 2300, "gear": 3, "left": false, "right": false, "hazard": false,
-#    "fuel": 69, "lat": -6.1754, "lon": 106.8272, "heading": 90}
+#    "fuel": 69, "range": 297, "lat": -6.1754, "lon": 106.8272, "heading": 90,
+#    "outside": 31, "inside": 24, "tyres": [222, 218, 219, 224], "locks": [false, true]}
+#
+# The other direction: what is set on AGL's own screens (the HVAC page) is read from the broker
+# and printed as lines "drive: state {...}", which the page uses for its cabin temperature.
 #
 # By hand, without the page:  python3 -u drive.py --demo [--via can]   (drives a loop on its own)
 #
@@ -45,7 +49,15 @@ def signals(v):
         out["Vehicle.Body.Lights.Hazard.IsSignaling"] = hazard
     if "fuel" in v:
         out["Vehicle.Powertrain.FuelSystem.RelativeLevel"] = int(v["fuel"])
-        out["Vehicle.Powertrain.FuelSystem.Range"] = int(v["fuel"] * 4300)   # metres
+        out["Vehicle.Powertrain.FuelSystem.Range"] = int(v.get("range", v["fuel"] * 4.3) * 1000)   # metres
+    if "outside" in v:
+        out["Vehicle.Exterior.AirTemperature"] = float(v["outside"])
+    if "inside" in v:
+        out["Vehicle.Cabin.HVAC.AmbientAirTemperature"] = float(v["inside"])
+    for side, on in zip(("DriverSide", "PassengerSide"), v.get("locks", ())):
+        out[f"Vehicle.Cabin.Door.Row2.{side}.IsChildLockActive"] = bool(on)
+    for wheel, kpa in zip(("Row1.Wheel.Left", "Row1.Wheel.Right", "Row2.Wheel.Left", "Row2.Wheel.Right"), v.get("tyres", ())):
+        out[f"Vehicle.Chassis.Axle.{wheel}.Tire.Pressure"] = int(kpa)
     if "lat" in v and "lon" in v:
         out["Vehicle.CurrentLocation.Latitude"] = round(float(v["lat"]), 6)
         out["Vehicle.CurrentLocation.Longitude"] = round(float(v["lon"]), 6)
@@ -107,6 +119,38 @@ async def demo_lines():
         yield {"speed": speed, "rpm": rpm, "gear": gear, "left": 20 < t < 24, "right": 40 < t < 44, "hazard": False}
 
 
+# What AGL's HVAC page sets, by the short name the page knows it under.
+WATCH = {
+    "driver": "Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature",
+    "passenger": "Vehicle.Cabin.HVAC.Station.Row1.Passenger.Temperature",
+    "fan": "Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed",
+    "ac": "Vehicle.Cabin.HVAC.IsAirConditioningActive",
+    "recirculation": "Vehicle.Cabin.HVAC.IsRecirculationActive",
+    "front_defrost": "Vehicle.Cabin.HVAC.IsFrontDefrosterActive",
+    "rear_defrost": "Vehicle.Cabin.HVAC.IsRearDefrosterActive",
+    "volume": "Vehicle.Cabin.Infotainment.Media.Volume",
+}
+
+
+async def watch(client):
+    """Prints the HVAC settings whenever they change (asked for every 1.5 s)."""
+    last, names = None, list(WATCH.values())
+    while True:
+        state = {}
+        for get in (client.get_current_values, client.get_target_values):   # a set value is a "target"
+            try:
+                got = await get(names)
+            except Exception:
+                continue
+            for short, name in WATCH.items():
+                if got.get(name) is not None and got[name].value is not None:
+                    state[short] = got[name].value
+        if state and state != last:
+            last = state
+            print("drive: state " + json.dumps(state), flush=True)
+        await asyncio.sleep(1.5)
+
+
 async def stdin_lines():
     loop = asyncio.get_running_loop()
     while True:
@@ -132,24 +176,36 @@ async def main():
             print(f"drive: no-can {type(e).__name__}: {e}", flush=True)
             via = "vss"
     print(f"drive: ready via={via}", flush=True)
+    watcher = asyncio.create_task(watch(client))
 
-    sent, errors = {}, 0
+    sent, errors, refused = {}, 0, set()
     async for line in (demo_lines() if "--demo" in sys.argv else stdin_lines()):
         values = signals(line)
         try:
             if can_out:
                 can_out.send({k: values[k] for k in ON_CAN if k in values})   # periodic, as on a real bus
                 values = {k: v for k, v in values.items() if k not in ON_CAN}
-            changed = {k: v for k, v in values.items() if sent.get(k) != v}
+            changed = {k: v for k, v in values.items() if sent.get(k) != v and k not in refused}
             if changed:
-                await client.set_current_values({k: Datapoint(v) for k, v in changed.items()})
+                try:
+                    await client.set_current_values({k: Datapoint(v) for k, v in changed.items()})
+                except Exception:
+                    # one name this image's broker does not have fails the whole call: find it, go on without it
+                    for k, v in changed.items():
+                        try:
+                            await client.set_current_values({k: Datapoint(v)})
+                        except Exception as e:
+                            refused.add(k)
+                            print(f"drive: skipped {k} ({type(e).__name__})", flush=True)
                 sent.update(changed)
         except Exception as e:
             errors += 1
             if errors <= 5:
                 print(f"drive: error {type(e).__name__}: {str(e)[:200]}", flush=True)
 
-    parked = signals({"speed": 0, "rpm": IDLE, "gear": 0, "left": False, "right": False, "hazard": False})
+    watcher.cancel()
+    # the page closed the feed: parked, engine off
+    parked = signals({"speed": 0, "rpm": 0, "gear": 0, "left": False, "right": False, "hazard": False})
     try:
         if can_out:
             can_out.send({k: parked[k] for k in ON_CAN})

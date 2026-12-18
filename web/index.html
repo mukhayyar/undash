@@ -39,17 +39,17 @@
 		<section id="drive" role="tabpanel" aria-labelledby="btn-drive" hidden>
 			<div id="drive-view">
 				<div id="drive-map" tabindex="0" role="application" aria-label="Street map with the car at its centre. Arrow keys or W A S D drive."></div>
-				<div id="drive-car" aria-hidden="true"><svg viewBox="0 0 40 72" width="34" height="61"><rect x="4" y="2" width="32" height="68" rx="12" fill="#f2f3f5"/><rect x="8" y="17" width="24" height="13" rx="4" fill="#15181c"/><rect x="9" y="48" width="22" height="9" rx="3" fill="#15181c"/><rect id="car-l" x="4" y="4" width="7" height="4" rx="2" fill="#8fb4ff"/><rect id="car-r" x="29" y="4" width="7" height="4" rx="2" fill="#8fb4ff"/></svg></div>
+				<div id="drive-car" aria-hidden="true"><svg viewBox="0 0 40 72" width="34" height="61"><rect x="4" y="2" width="32" height="68" rx="12" fill="#f2f3f5"/><rect x="8" y="17" width="24" height="13" rx="4" fill="#15181c"/><rect x="9" y="48" width="22" height="9" rx="3" fill="#15181c"/><rect id="car-l" x="4" y="4" width="7" height="4" rx="2" fill="#8fb4ff"/><rect id="car-r" x="29" y="4" width="7" height="4" rx="2" fill="#8fb4ff"/><rect class="brake" x="6" y="65" width="10" height="3" rx="1.5"/><rect class="brake" x="24" y="65" width="10" height="3" rx="1.5"/></svg></div>
 				<dl class="gauges" aria-label="What AGL is being told">
 					<div><dt>Speed</dt><dd><b id="g-speed">0</b> km/h</dd></div>
 					<div><dt>Engine</dt><dd><b id="g-rpm">0</b> rpm</dd></div>
 					<div><dt>Gear</dt><dd><b id="g-gear">P</b></dd></div>
 					<div><dt>Fuel</dt><dd><b id="g-fuel">70</b> %</dd></div>
 				</dl>
+				<p id="drive-tip" role="status"></p>
 				<div id="drive-pad" hidden>
-					<button id="pad-left" type="button" aria-label="Steer left">Left</button>
-					<div class="col"><button id="pad-gas" type="button">Accelerate</button><button id="pad-brake" type="button">Brake</button></div>
-					<button id="pad-right" type="button" aria-label="Steer right">Right</button>
+					<div class="pair"><button id="pad-left" type="button" aria-label="Steer left">Left</button><button id="pad-right" type="button" aria-label="Steer right">Right</button></div>
+					<div class="pair"><button id="pad-brake" type="button">Brake</button><button id="pad-gas" type="button">Go</button></div>
 				</div>
 				<p id="drive-attrib"></p>
 			</div>
@@ -66,8 +66,20 @@
 				<button id="drive-left" type="button" aria-pressed="false">Indicate left</button>
 				<button id="drive-right" type="button" aria-pressed="false">Indicate right</button>
 				<button id="drive-hazard" type="button" aria-pressed="false">Hazard lights</button>
-				<p class="hint">Arrow keys or W A S D steer, accelerate and brake; holding brake at a standstill reverses. Q and E indicate.</p>
+				<button id="drive-reset" type="button">Back to the road</button>
+				<p class="hint">Arrow keys or W A S D steer, accelerate and brake. Hold brake at a standstill to reverse. Q and E indicate, H is the hazard lights, R puts the car back on the nearest road.</p>
 			</div>
+			<fieldset id="drive-carbox">
+				<legend>The car</legend>
+				<div class="row">
+					<button id="car-refuel" type="button">Refuel</button>
+					<button id="car-puncture" type="button" aria-pressed="false">Puncture the front left tyre</button>
+					<button id="car-lock-l" type="button" aria-pressed="false">Child lock, left door</button>
+					<button id="car-lock-r" type="button" aria-pressed="true">Child lock, right door</button>
+					<label class="place">Outside <input id="car-outside" type="range" min="-10" max="45" step="1"> <output id="car-outside-out"></output></label>
+				</div>
+				<p id="car-climate" class="hint">Open the HVAC page in AGL and set a temperature and the fan: the cabin temperature here and on AGL's Home page follows.</p>
+			</fieldset>
 			<fieldset id="drive-via">
 				<legend>How the values reach AGL</legend>
 				<label><input type="radio" name="via" value="vss" checked> Straight to the signal broker (KUKSA databroker)</label>
@@ -102,7 +114,10 @@
 	Not an official Automotive Grade Linux product. AGL's own demo image runs on your device, on
 	<a href="https://github.com/pithings/unkernel" rel="noopener">unkernel</a> (Linux compiled to WebAssembly).
 	<a href="https://github.com/mukhayyar/undash/blob/main/docs/explore.md" rel="noopener">A tour of AGL from the console</a> ·
-	<a href="https://github.com/mukhayyar/undash" rel="noopener">Source and how to run your own image</a>
+	<a href="https://github.com/mukhayyar/undash" rel="noopener">Source and how to run your own image</a> ·
+	AGL is built from source with the <a href="https://www.yoctoproject.org/" rel="noopener">Yocto Project</a>:
+	<a href="https://docs.automotivelinux.org/" rel="noopener">build it yourself</a>, and send changes through
+	<a href="https://gerrit.automotivelinux.org/gerrit/admin/repos" rel="noopener">AGL's Gerrit</a>
 </footer>
 <script type="module" src="main.js"></script>
 </body>

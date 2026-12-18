@@ -24,6 +24,12 @@ It runs on [unkernel](https://github.com/pithings/unkernel), a real Linux kernel
 WebAssembly that runs unmodified aarch64 programs. The AGL user space is the real one: systemd, the
 AGL compositor, the Qt homescreen, PipeWire, the KUKSA databroker. Nothing is streamed from a server.
 
+Beside AGL's screen the page has a **driving simulator** (a car on a real street map whose speed,
+fuel, temperatures and tyre pressures move AGL's dashboard, over a simulated CAN bus if you like), a
+**Devices** tab (internet, simulated WiFi, CAN, sound, Bluetooth, USB) and a root **console**.
+
+<p align="center"><img src="docs/simulator.png" width="85%" alt="The page: AGL's Flutter dashboard on the left showing speed and engine speed, the driving simulator on the right with a car on a street map of Jakarta"></p>
+
 undash is an independent project, not affiliated with or endorsed by the Linux Foundation or the
 Automotive Grade Linux project. "Automotive Grade Linux" and "AGL" are their marks.
 
@@ -53,6 +59,38 @@ for the same reason `undash check` (Node, no GPU) only reports that the Flutter 
   <img src="docs/page-hvac.png" width="62%" alt="The undash page: AGL's HVAC app on the left, the Linux boot console on the right">
 </p>
 
+## New to AGL? Build it, then contribute
+
+AGL is not a distribution you install from packages: it is built from source with the
+[Yocto Project](https://www.yoctoproject.org/) (BitBake and OpenEmbedded layers). The demo images
+that run here are the output of such a build, for the `qemuarm64` machine. Running one in a tab is
+a way to look around before you spend the hours and the disk space (about 100 GB) a first build takes.
+
+When you want your own:
+
+```sh
+mkdir agl && cd agl
+repo init -u https://gerrit.automotivelinux.org/gerrit/AGL/AGL-repo
+repo sync
+source meta-agl/scripts/aglsetup.sh -m qemuarm64 -b build agl-demo agl-devel
+bitbake agl-ivi-demo-flutter          # or agl-ivi-demo-qt
+# result: build/tmp/deploy/images/qemuarm64/agl-ivi-demo-flutter-qemuarm64.ext4.xz
+```
+
+That `.ext4.xz` is what `undash prepare` takes ([docs/your-image.md](docs/your-image.md)), so the
+loop is: change a recipe, build, look at the result in a browser tab.
+
+- Build instructions: <https://docs.automotivelinux.org/> (Getting Started, Building AGL Image)
+- All AGL source repositories, and where changes are reviewed: AGL's Gerrit,
+  <https://gerrit.automotivelinux.org/gerrit/admin/repos>. The layers are there (`AGL/meta-agl`,
+  `AGL/meta-agl-demo`) and so are the apps you see on the screen (`apps/flutter-ics-homescreen`,
+  `apps/agl-compositor`, the Qt apps).
+- Contributing goes through Gerrit, not pull requests: sign in with a Linux Foundation account, push
+  your commit for review (`git review`, or `git push origin HEAD:refs/for/master`), with a
+  `Signed-off-by:` line (`git commit -s`). AGL's guide:
+  <https://docs.automotivelinux.org/> (Contributing to AGL). Bugs and tasks are in
+  [AGL's Jira](https://jira.automotivelinux.org/).
+
 ## Where is everything?
 
 This repository is small on purpose; the two big parts are not in it.
@@ -62,6 +100,7 @@ This repository is small on purpose; the two big parts are not in it.
 | Linux kernel and arm64 emulator | Linux 7.3 compiled to WebAssembly, by the unkernel project | the `unkernel` npm package (`npm install` fetches it) | 18 MB |
 | AGL | the real root file system: systemd, the compositor, the Qt apps | one image file, on object storage or your disk | 1.1 GB |
 | undash | the page, the image converter, the `undash` tool, these docs | this repository | 2 MB |
+| Kernel variant (optional) | the same kernel with WiFi and CAN switched on; `kernel/` holds the recipe, not the result | built by `kernel/build.sh`, or downloaded | 14 MB |
 
 When the page opens, the kernel starts inside the tab, mounts the image over HTTP (reading only the
 blocks it needs), and runs AGL's own `systemd`. AGL's programs are unmodified arm64 binaries;
@@ -73,6 +112,7 @@ details, including every file undash adds to an image and why.
 | | |
 | --- | --- |
 | [Run it on your own machine](docs/localhost.md) | the tutorial: from `git clone` to AGL on `localhost` in five minutes |
+| [The driving simulator](docs/simulator.md) | driving AGL's dashboard from the page; how a value gets from CAN through DBC and VSS to an app |
 | [Explore AGL](docs/explore.md) | a guided tour for learners: services, how apps start, vehicle signals, all from the console |
 | [Run your own AGL image](docs/your-image.md) | which images work, building one, `prepare` / `check` / `serve`, troubleshooting |
 | [Put it on a website](docs/hosting.md) | what the host must provide, Cloudflare R2, Docker, embedding |
@@ -109,10 +149,13 @@ server without a GPU ([What works](docs/compatibility.md) has the full table):
 - AGL draws on the visitor's GPU through WebGL 2 where the browser has it, in software elsewhere.
   The Flutter demo needs the GPU mode.
 - With the site's relay on, AGL has internet access: `ping 1.1.1.1` and `curl` work in its terminal.
-- A **Controls** dialog on the page shows and switches internet, sound, Bluetooth, USB and graphics.
+- The **Simulator** tab drives a car along the streets of a map and feeds AGL's vehicle signals;
+  what you set on AGL's HVAC page comes back into the simulation. [More](docs/simulator.md).
+- The **Devices** tab shows and switches internet, WiFi, CAN, sound, Bluetooth, USB and graphics.
+- WiFi and CAN are simulated inside the guest (`mac80211_hwsim`, `vcan`) by a kernel variant built
+  in [`kernel/`](kernel); AGL's own connman scans for and joins the simulated access point.
 - A cold boot takes one and a half to two minutes. User space is emulated, so it is slow next to
   QEMU with KVM; it is for looking at a build and learning AGL, not for benchmarks.
-- No WiFi and no CAN bus yet: both need a kernel variant.
 
 
 ## Credits
@@ -121,7 +164,18 @@ server without a GPU ([What works](docs/compatibility.md) has the full table):
 - [Automotive Grade Linux](https://www.automotivelinux.org/): the image, unchanged apart from the files
   [How it works](docs/how-it-works.md) lists. The screenshots show AGL's demo UI.
 - [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) and [undroid](https://github.com/Albermonte/undroid),
-  which run Android on unkernel and showed the way.
+  which run Android on unkernel and showed the way; the kernel build in `kernel/` follows undroid's.
+- [Eclipse KUKSA](https://eclipse-kuksa.github.io/kuksa-website/) and the
+  [COVESA Vehicle Signal Specification](https://covesa.global/project/vehicle-signal-specification/),
+  which AGL uses for vehicle signals and the simulator writes to.
+- [flutter-agl](https://github.com/Freezer9/flutter-agl), a readable example of a Flutter app on
+  AGL's signals; [osm-car](https://osm-car.com/) and Frame Synthesis'
+  [driving simulator](https://play.framesynthesis.com/drivingsimulator/maps/), which the simulator's
+  map view takes after.
+- [MapLibre GL JS](https://maplibre.org/), [OpenFreeMap](https://openfreemap.org/) and
+  [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors for the map;
+  [wisp-js](https://github.com/MercuryWorkshop/wisp-js) for the network relay; the
+  [Figtree](https://github.com/erikdkennedy/figtree) typeface (OFL).
 
 ## License
 

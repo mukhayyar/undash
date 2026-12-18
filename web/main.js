@@ -70,14 +70,15 @@ const images = config.images ?? {};
 // mode, so a browser without WebGL 2 (or ?gpu=0, ?gl=0) gets the Qt one when the site has it.
 const canGpu = q.get("gl") !== "0" && q.get("gpu") !== "0" && (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
 let fallback = Object.keys(images).find((n) => images[n] === config.image) ?? Object.keys(images)[0];
-if (fallback === "flutter" && !canGpu && "qt" in images) fallback = "qt";
+const FLUTTER = ["flutter", "app-market"];   // images whose interface is Flutter
+if (FLUTTER.includes(fallback) && !canGpu && "qt" in images) fallback = "qt";
 const demo = q.get("demo") in images ? q.get("demo") : fallback;
 if (Object.keys(images).length > 1) {
 	const nav = $("demos");
 	for (const name of Object.keys(images)) {
 		const a = document.createElement("a");
 		const u = new URL(location.href); u.searchParams.set("demo", name);
-		a.href = u.href; a.textContent = name;
+		a.href = u.href; a.textContent = { qt: "Qt", flutter: "Flutter", "app-market": "App Market" }[name] ?? name;
 		if (name === demo) a.setAttribute("aria-current", "true");
 		nav.append(a);
 	}
@@ -162,7 +163,7 @@ async function boot() {
 	fixups(vm);
 	try { panel(vm, { config, images, demo, audio: dev.audio, gpu, relayUrl, cpus: vm.stats().cpus ?? cpus, log: (m) => console.log(m) }); }
 	catch (e) { console.warn("panel", e); }
-	{ try { drive(vm, { log: (m) => console.log(m) }); } catch (e) { console.warn("drive", e); } }
+	{ try { globalThis.undash.drive = drive(vm, { log: (m) => console.log(m) }); } catch (e) { console.warn("drive", e); } }
 }
 
 // Settings a newer image carries in its files (image/overlay/), applied at boot to an image built

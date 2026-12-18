@@ -41,9 +41,12 @@ anywhere, and every boot starts from the same image.
 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) and
 [undroid](https://github.com/Albermonte/undroid) build their own kernel variant, because Android
 needs binder and more. AGL's demo does not need one: stock unkernel carries systemd 259 to
-`graphical.target`. A variant becomes necessary for things the stock kernel lacks: CAN (`vcan`),
-SELinux, audit, IPv6. undroid's approach (a Kconfig fragment and patches against a tagged unkernel
-release, built in a pinned Docker image) is the one to follow when that day comes.
+`graphical.target`. A variant is necessary for things the stock kernel lacks, and undash builds one
+for two of them, WiFi and CAN: [`kernel/`](../kernel) holds a Kconfig fragment (`agl.config`) and a
+script that applies it to a tagged unkernel release and builds it in a pinned Docker image, which is
+undroid's approach. The page loads that kernel when the site names one (`serve --kernel`,
+`AGL_KERNEL_URL`); the initrd and everything else stay unkernel's. SELinux, audit and IPv6 are
+still absent.
 
 ## Graphics: two modes
 
@@ -99,7 +102,7 @@ one position per animation frame; keys go to the keyboard device. `window.undash
 | Sound | an ALSA card (`kwsnd`) that PipeWire finds | Web Audio |
 | Bluetooth | `hci0` for BlueZ, seeing the low-energy devices the visitor picks | Web Bluetooth (Chromium browsers) |
 | USB device | a real device on the guest's USB hub | WebUSB (Chromium browsers) |
-| WiFi | nothing yet: the stock kernel has no wireless support | a kernel variant, planned |
+| WiFi | two simulated radios (`mac80211_hwsim`) in the kernel built by `kernel/`; `web/guest/wifi-ap.sh` makes the second one an access point | the Devices tab starts the access point and has connman join it |
 | Graphics | GPU or software, and which GPU | see above |
 | System | image, CPUs, memory in use, restart | |
 

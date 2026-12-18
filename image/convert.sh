@@ -37,6 +37,13 @@ put "$ov/system-unkernel.conf" /etc/systemd/system.conf.d/10-unkernel.conf 01006
 put "$ov/undash-compositor" /usr/local/sbin/undash-compositor 0100755
 put "$ov/terminal-network.conf" /etc/systemd/system/agl-app@org.freedesktop.weston.wayland-terminal.service.d/zz-unkernel.conf 0100644
 link /etc/systemd/system/multi-user.target.wants/kw-console.service /etc/systemd/system/kw-console.service
+# An image with seatd but no unit for it (AGL 20 "trout" for Raspberry Pi): bring our own, or the
+# compositor, which is not root, gets no seat and exits.
+if debugfs -R 'stat /usr/bin/seatd' "$img" 2>/dev/null | grep -q 'Type: regular' &&
+	! debugfs -R 'stat /usr/lib/systemd/system/seatd.service' "$img" 2>/dev/null | grep -q 'Type: regular'; then
+	put "$ov/seatd.service" /etc/systemd/system/seatd.service 0100644
+	link /etc/systemd/system/multi-user.target.wants/seatd.service /etc/systemd/system/seatd.service
+fi
 link /etc/systemd/system/multi-user.target.wants/kw-tty.service /etc/systemd/system/kw-tty.service
 # No audit subsystem in the kernel; core dumps of a crash-looping service cost seconds of emulated CPU
 # each. psplash draws a fixed-size picture made for another screen, cropped on this one; the page

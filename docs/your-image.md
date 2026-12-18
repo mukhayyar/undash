@@ -104,6 +104,37 @@ Page options, as URL parameters: `?init=shell` (no systemd), `?mem=3072` (guest 
 `?cpus=2`, `?gl=0`, `?distro=URL` (another image), `?append=...` (extra kernel command line).
 The console under the display is a root shell: type a command and press Enter.
 
+## A kernel with WiFi and CAN
+
+unkernel's stock kernel has no WiFi and no CAN. For the simulator's CAN path and the Devices tab's
+WiFi row, use the variant this repository builds: the same kernel source and configuration with
+`mac80211_hwsim` (two simulated WiFi radios), `vcan` and the CAN protocols switched on
+([`kernel/agl.config`](../kernel/agl.config)).
+
+```sh
+# ready-made (14 MB), the one the live site uses:
+curl -fLo work/unkernel-agl.wasm https://agl-img.mukhayyar.my.id/kernels/unkernel-agl-d474a7dc9e84260b.wasm
+
+# or build it: Docker, about two hours the first time (it builds unkernel's toolchain), 3 GB of memory
+kernel/build.sh && node kernel/bundle.mjs            # -> work/unkernel-agl.wasm
+
+node bin/undash.mjs check agl.ext4 --kernel work/unkernel-agl.wasm
+node bin/undash.mjs serve agl.ext4 --kernel work/unkernel-agl.wasm --net
+```
+
+On a hosted site, set `AGL_KERNEL_URL` (or `undash export --kernel-url URL`). Without a kernel of
+your own everything else works as before; the page says "this kernel has no CAN" and the WiFi row
+says there is no radio. The kernel is GPL-2.0; `kernel/` holds everything needed to rebuild it.
+
+Inside AGL, with this kernel:
+
+```sh
+ip link add dev can0 type vcan && ip link set up can0     # a CAN bus (the simulator does this itself)
+cansend can0 123#DEADBEEF; candump can0
+iw dev                                                     # wlan0 and wlan1, two radios that hear each other
+connmanctl scan wifi && connmanctl services                # after "Start access point" in the Devices tab
+```
+
 ## Troubleshooting
 
 | What you see | Why, and what to do |

@@ -1,13 +1,19 @@
-// The Drive tab: a car you drive on a street map in the page. Its speed, engine speed, gear,
-// indicators, fuel and position go to AGL four times a second, through guest/drive.py, which
-// puts them into the KUKSA databroker (directly, or as CAN frames). AGL's dashboard follows.
+// The Simulator tab: a car on a street map in the page, driven by you or by itself along the
+// map's roads (roads.js). Its speed, engine speed, gear, indicators, fuel, range, temperatures,
+// tyre pressures and position go to AGL four times a second, through guest/drive.py, which puts
+// them into the KUKSA databroker (directly, or as CAN frames). AGL's dashboard follows.
+import { buildRoads } from "./roads.js";
 const $ = (id) => document.getElementById(id);
 const DIR = "/run/undash";
 const STYLE = "https://tiles.openfreemap.org/styles/liberty";   // OpenStreetMap data, no key needed
+// name: [latitude, longitude, heading, a usual outside temperature in °C]; the car starts on the nearest road
 const PLACES = {
-	"Jakarta": [-6.17539, 106.82715, 90], "Tokyo": [35.68124, 139.76712, 0], "Berlin": [52.51628, 13.37770, 90],
-	"San Francisco": [37.79480, -122.39480, 225], "London": [51.50070, -0.12460, 0], "Yokohama": [35.45430, 139.63130, 45],
+	"Jakarta": [-6.18050, 106.82290, 0, 31], "Tokyo": [35.68124, 139.76712, 0, 17], "Berlin": [52.51628, 13.37770, 90, 11],
+	"San Francisco": [37.79480, -122.39480, 225, 15], "London": [51.50070, -0.12460, 0, 12], "Yokohama": [35.45430, 139.63130, 45, 17],
 };
+const KY = 111320, RAD = Math.PI / 180;
+const turnTo = (to, from) => ((to - from + 540) % 360) - 180;   // degrees, right positive
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const GEARS = [3.6, 2.1, 1.4, 1.0, 0.78, 0.62], K_RPM = 38, IDLE = 750, REDLINE = 6200;
 
 const PATHS = {
@@ -41,10 +47,20 @@ function loadMapLibre() {
 export function drive(vm, { log }) {
 	const sh = async (script, opts = {}) => { const r = await vm.exec("sh", ["-c", script], { user: "root", timeout: 30000, ...opts }); return (r.stdout + r.stderr).trim(); };
 	const note = (text, tone) => { $("drive-note").textContent = text; $("drive-note").dataset.tone = tone ?? ""; };
+	const put = (id, text) => { const el = $(id); text = String(text); if (el.textContent !== text) el.textContent = text; };   // no DOM write when nothing changed
+	const tip = (text) => put("drive-tip", text);
 	const modes = { park: $("drive-park"), auto: $("drive-auto"), manual: $("drive-manual") };
-	const car = { lat: 0, lon: 0, heading: 0, speed: 0, rpm: 0, gear: 0, fuel: 70, left: false, right: false, hazard: false };
-	const input = { gas: 0, brake: 0, steer: 0 };
-	let mode = "park", via = "vss", busy = false, feed = null, map = null, mapTried = false;
+	// x east and y north of the place's origin, in metres; heading in degrees clockwise from north
+	const car = { x: 0, y: 0, lat: 0, lon: 0, heading: 0, speed: 0, rpm: 0, gear: 0, fuel: 70, left: false, right: false, hazard: false,
+		rev: false, outside: 24, inside: 24, warm: 0, flat: 0, locks: [false, true], fuelling: false };
+	let climate = null;   // what AGL's HVAC page has set, once the feed has read it
+	const input = { gas: 0, brake: 0, steer: 0 };     // what the driver (or the autopilot) asks for
+	const pedal = { gas: 0, brake: 0, steer: 0 };     // what the car does: pedals and wheel move, they do not jump
+	const origin = { lat: 0, lon: 0, kx: KY };
+	const toXY = ([lon, lat]) => [(lon - origin.lon) * origin.kx, (lat - origin.lat) * KY];
+	const toLL = (x, y) => [origin.lon + x / origin.kx, origin.lat + y / KY];
+	let mode = "park", via = "vss", busy = false, feed = null, map = null, mapTried = false, mapReady = false;
+	let roads = null, roadsAt = null, roadSrc = "openmaptiles", wantSnap = true, camB = 0;
 
 	// ---- the explanation of the path
 	const showPath = () => $("drive-path").replaceChildren(...PATHS[via].map(([name, what]) => {
@@ -64,15 +80,171 @@ export function drive(vm, { log }) {
 	// ---- places
 	const place = $("drive-place");
 	for (const name of Object.keys(PLACES)) place.append(new Option(name, name));
-	const goTo = (name) => { [car.lat, car.lon, car.heading] = PLACES[name]; car.speed = 0; if (map) map.jumpTo(camera()); };
+	const goTo = (name) => {
+		const [lat, lon, heading, outside] = PLACES[name];
+		Object.assign(origin, { lat, lon, kx: KY * Math.cos(lat * RAD) });
+		Object.assign(car, { x: 0, y: 0, lat, lon, heading, speed: 0, outside, inside: outside, warm: 0 });
+		camB = heading; roads = null; route.pts = []; wantSnap = true;
+		$("car-outside").value = outside; $("car-outside-out").textContent = `${outside} °C`;
+		if (map) map.jumpTo(camera());
+		syncNav();
+	};
+	// AGL's Navigation app starts at the position in /etc/naviconfig.ini (it has no input for a live
+	// position: it is itself the source of the position signals). Keep that file at the car, so that
+	// opening Navigation shows the place the simulator is in.
+	const navAt = { x: 1e9, y: 1e9 };
+	function syncNav() {
+		Object.assign(navAt, { x: car.x, y: car.y });
+		const [lon, lat] = toLL(car.x, car.y);
+		sh(`f=/etc/naviconfig.ini; [ -f $f ] && sed -i -E 's/("latitude":)[^,]*/\\1${lat.toFixed(5)}/; s/("longitude":)[^,]*/\\1${lon.toFixed(5)}/' $f`).catch(() => {});
+	}
+
+	// ---- the car's own switches
+	$("car-refuel").onclick = () => { car.fuelling = !car.fuelling && car.fuel < 99.5; };
+	$("car-puncture").onclick = (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); car.puncture = on; };
+	for (const [i, id] of [[0, "car-lock-l"], [1, "car-lock-r"]]) $(id).onclick = (e) => { car.locks[i] = !car.locks[i]; e.currentTarget.setAttribute("aria-pressed", String(car.locks[i])); };
+	$("car-outside").oninput = (e) => { car.outside = Number(e.target.value); $("car-outside-out").textContent = `${car.outside} °C`; };
+	const showClimate = () => {
+		const c = climate, parts = [];
+		if (c.driver != null) parts.push(`driver ${c.driver} °C`);
+		if (c.passenger != null) parts.push(`passenger ${c.passenger} °C`);
+		if (c.fan != null) parts.push(`fan ${c.fan} %`);
+		if (c.ac != null) parts.push(`A/C ${c.ac ? "on" : "off"}`);
+		if (c.recirculation) parts.push("recirculating");
+		if (c.front_defrost) parts.push("front defrost");
+		if (c.rear_defrost) parts.push("rear defrost");
+		put("car-climate", `Set on AGL's HVAC page: ${parts.join(", ") || "nothing yet"}. The cabin is at ${Math.round(car.inside)} °C and follows it; the fan decides how fast.`);
+	};
 	place.onchange = () => goTo(place.value);
-	[car.lat, car.lon, car.heading] = PLACES[place.value];
+
+	// ---- the route: the road ahead of the car, as points with the distance along it
+	const route = { pts: [], s: 0, i: 0, wait: 0 };   // pts: { x, y, d, speed, stop }
+	const at = (s) => {   // the point at distance s along the route
+		const p = route.pts;
+		let i = clamp(route.i, 0, p.length - 2);
+		while (i < p.length - 2 && p[i + 1].d < s) i++;
+		while (i > 0 && p[i].d > s) i--;
+		const a = p[i], b = p[i + 1], t = clamp((s - a.d) / (b.d - a.d || 1), 0, 1);
+		return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, i];
+	};
+	const bearing = (x0, y0, x1, y1) => (Math.atan2(x1 - x0, y1 - y0) / RAD + 360) % 360;
+	/** Puts the car on the nearest road, facing along it, and starts a route there. */
+	function seed() {
+		const r = roads?.nearest(car.x, car.y, 500);
+		if (!r) return false;
+		const A = roads.nodes[r.a], B = roads.nodes[r.b], e = A.out.find((o) => o.to === r.b), back = B.out.find((o) => o.to === r.a);
+		let fwd = Math.cos(turnTo(bearing(A.x, A.y, B.x, B.y), car.heading) * RAD) >= 0;
+		if (fwd && !e.ok && back.ok) fwd = false; else if (!fwd && !back.ok && e.ok) fwd = true;
+		const to = fwd ? B : A;
+		if (Math.hypot(to.x - r.x, to.y - r.y) < 0.5) return false;
+		route.pts = [{ x: r.x, y: r.y, d: 0, speed: e.speed }, { x: to.x, y: to.y, d: Math.hypot(to.x - r.x, to.y - r.y), speed: e.speed }];
+		route.s = 0; route.i = 0; route.wait = 0;
+		car.x = r.x; car.y = r.y; car.heading = camB = bearing(r.x, r.y, to.x, to.y);
+		return true;
+	}
+	/** Plans further along the roads: mostly straight on, sometimes a turn, now and then a stop. */
+	function extend() {
+		const p = route.pts;
+		if (!roads || p.length < 2) return;
+		for (let guard = 0; guard < 60 && p.at(-1).d - route.s < 260; guard++) {
+			const a = p.at(-2), b = p.at(-1), len = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+			let next = null;
+			const id = roads.nodeAt(b.x, b.y);
+			if (id >= 0) {
+				const ws = roads.ways(id, ux, uy);
+				let total = 0;
+				for (const w of ws) { w.w = (Math.abs(w.turn) < 25 ? 5 : Math.abs(w.turn) < 110 ? 1.4 : 0.2) * (w.speed <= 18 ? 0.12 : w.speed >= 40 ? 1.6 : 1); total += w.w; }
+				let pick = Math.random() * total;
+				next = ws.find((w) => (pick -= w.w) <= 0) ?? ws[0];
+				if (next) { b.stop = ws.length >= 2 && Math.random() < 0.16; const n = roads.nodes[next.to]; next = { x: n.x, y: n.y, speed: next.speed }; }
+			} else {   // the network was rebuilt from other tiles: rejoin the road under this point
+				const r = roads.nearest(b.x, b.y, 10);
+				const n = r && [r.a, r.b].map((k) => roads.nodes[k]).map((n) => ({ n, dot: ((n.x - b.x) * ux + (n.y - b.y) * uy) / (Math.hypot(n.x - b.x, n.y - b.y) || 1) })).sort((p, q) => q.dot - p.dot)[0];
+				if (n && n.dot > 0.2) next = { x: n.n.x, y: n.n.y, speed: b.speed };
+			}
+			if (!next || Math.hypot(next.x - b.x, next.y - b.y) < 0.05) break;
+			p.push({ ...next, d: b.d + Math.hypot(next.x - b.x, next.y - b.y) });
+		}
+		while (p.length > 3 && p[1].d < route.s - 30) { p.shift(); route.i = Math.max(0, route.i - 1); }
+	}
+	/** The autopilot on roads: a speed for the road, less before bends and stops; indicators before turns. */
+	function autoRoad(dt) {
+		extend();
+		const p = route.pts, s = route.s, end = p.at(-1).d, A = 2.1;   // A: how hard it likes to brake, m/s²
+		const here = at(s);
+		let limit = p[here[2] + 1].speed, turn = 0;
+		const dirs = [];
+		for (let k = 0; k <= 22 && s + 5 * k + 5 <= end; k++) { const a = at(s + 5 * k), b = at(s + 5 * k + 5); dirs.push(bearing(a[0], a[1], b[0], b[1])); }
+		for (let k = 2; k < dirs.length; k++) {
+			const th = turnTo(dirs[k], dirs[k - 2]), abs = Math.abs(th);
+			const vc = abs > 70 ? 13 : abs > 45 ? 19 : abs > 25 ? 29 : abs > 12 ? 44 : 0;
+			if (vc) limit = Math.min(limit, 3.6 * Math.sqrt((vc / 3.6) ** 2 + 2 * A * Math.max(0, 5 * k - 6)));
+			if (!turn && abs > 32 && 5 * k <= 45) turn = Math.sign(th);
+		}
+		const stopIn = (dist) => { limit = Math.min(limit, 3.6 * Math.sqrt(2 * A * Math.max(0, dist - 2.5))); };
+		if (car.fuelling) limit = 0;   // pull up to refuel
+		if (end - s < 110) stopIn(end - s - 3);   // nothing planned further (the map is still loading): stop before the end
+		for (const pt of p) {
+			if (!pt.stop) continue;
+			const dist = pt.d - s;
+			if (dist < -1) { pt.stop = false; continue; }
+			if (dist > 110) break;
+			stopIn(dist);
+			if (car.speed < 1.5 && dist < 7) { route.wait += dt; if (route.wait > 1.6) { pt.stop = false; route.wait = 0; } }
+			break;
+		}
+		const gap = limit - car.speed;
+		input.gas = gap > 0 ? clamp(gap / 14, 0.08, 1) : 0;
+		input.brake = gap < -1.5 ? clamp(-gap / 16, 0.12, 1) : (limit < 1 && car.speed < 3 ? 0.5 : 0);
+		car.left = turn < 0; car.right = turn > 0; car.hazard = false;
+	}
+	function followRoute(dt) {
+		route.s = Math.min(route.pts.at(-1).d, route.s + Math.max(0, car.speed) / 3.6 * dt);
+		const a = at(route.s - 2.5), b = at(route.s + 2.5), c = at(route.s - 1.5), d = at(route.s + 4.5);
+		route.i = at(route.s)[2];
+		car.x = (a[0] + b[0]) / 2; car.y = (a[1] + b[1]) / 2;   // rounds the corners a little, as a car does
+		if (Math.hypot(d[0] - c[0], d[1] - c[1]) > 0.5) car.heading = (car.heading + turnTo(bearing(c[0], c[1], d[0], d[1]), car.heading) * Math.min(1, dt * 7) + 360) % 360;
+	}
+	let autoT = 0;
+	function autoTimed(dt) {   // no map, so no roads: a loop of about a minute
+		autoT = (autoT + dt) % 64;
+		const t = autoT;
+		const target = t < 4 ? 0 : t < 16 ? 50 : t < 22 ? 30 : t < 40 ? 100 : t < 52 ? 60 : 0;
+		const gap = target - car.speed;
+		input.gas = gap > -1 ? clamp(gap / 25 + (target > 0 ? 0.12 : 0), 0, 1) : 0;
+		input.brake = gap < -3 || (target === 0 && car.speed > 0) ? clamp(-gap / 30, 0.15, 1) : 0;
+		const turning = (t > 16 && t < 21) ? 1 : (t > 44 && t < 49) ? -1 : 0;
+		input.steer = turning * 0.5;
+		car.right = turning > 0; car.left = turning < 0; car.hazard = t > 60;
+	}
 
 	// ---- the map (optional: without it the car still drives and AGL still follows)
-	// A chase view: the camera looks along the car's heading, tilted towards the horizon, with the car
-	// in the lower part of the picture so that more of the road ahead shows.
-	const camera = () => ({ center: [car.lon, car.lat], bearing: car.heading, pitch: 68, zoom: 18.3 - Math.min(1.2, Math.abs(car.speed) / 120),
+	// A chase view: the camera follows behind the car, tilted towards the horizon, with the car in the
+	// lower part of the picture so that more of the road ahead shows. It swings round a little later
+	// than the car turns, which is what makes a turn look like one.
+	const camera = () => ({ center: toLL(car.x, car.y), bearing: camB, pitch: 62, zoom: 18.3 - Math.min(1.1, Math.abs(car.speed) / 100),
 		padding: { top: Math.round($("drive-view").clientHeight * 0.42), bottom: 0, left: 0, right: 0 } });
+	function refreshRoads() {
+		if (!mapReady) return false;
+		let feats = [];
+		try { feats = map.querySourceFeatures(roadSrc, { sourceLayer: "transportation" }); } catch { return false; }
+		if (!feats.length) return false;
+		const built = buildRoads(feats, toXY, (x, y) => Math.abs(x - car.x) < 900 && Math.abs(y - car.y) < 900);
+		if (built.size < 2) return false;
+		roads = built; roadsAt = { x: car.x, y: car.y };
+		return true;
+	}
+	const routeLine = (on) => {
+		const src = mapReady && map.getSource("undash-route");
+		if (!src) return;
+		const coords = [];
+		if (on && route.pts.length > 1) {
+			const h = at(route.s);
+			coords.push(toLL(h[0], h[1]));
+			for (let i = h[2] + 1; i < route.pts.length && route.pts[i].d < route.s + 220; i++) coords.push(toLL(route.pts[i].x, route.pts[i].y));
+		}
+		src.setData({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords.length > 1 ? coords : [] } });
+	};
 	async function showMap() {
 		if (mapTried || new URLSearchParams(location.search).get("map") === "0") return;
 		mapTried = true;
@@ -80,6 +252,25 @@ export function drive(vm, { log }) {
 			const maplibregl = await loadMapLibre();
 			map = new maplibregl.Map({ container: "drive-map", style: STYLE, interactive: false, attributionControl: false, maxPitch: 75, ...camera() });
 			map.on("error", (e) => log(`drive map: ${e?.error?.message ?? e}`));
+			map.on("styleimagemissing", () => {});
+			map.once("load", () => {
+				const layers = map.getStyle().layers;
+				roadSrc = layers.find((l) => l["source-layer"] === "transportation")?.source ?? roadSrc;
+				for (const l of layers) {
+					// buildings would stand between the camera and the car; shop and office signs are clutter at this height
+					if (l.type === "fill-extrusion") map.setPaintProperty(l.id, "fill-extrusion-opacity", 0.22);
+					if (l["source-layer"] === "poi") map.setLayoutProperty(l.id, "visibility", "none");
+				}
+				map.addSource("undash-route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [] } } });
+				map.addLayer({ id: "undash-route", type: "line", source: "undash-route", layout: { "line-cap": "round", "line-join": "round" },
+					paint: { "line-color": "#2f6bff", "line-opacity": 0.5, "line-width": 9 } }, layers.find((l) => l.type === "symbol")?.id);
+				mapReady = true;
+			});
+			map.on("idle", () => {   // tiles are in: the roads can be read
+				if (!mapReady) return;
+				if (!roads || wantSnap) refreshRoads();
+				if (wantSnap && roads && mode === "park" && seed()) { wantSnap = false; map.jumpTo(camera()); }
+			});
 			$("drive-attrib").innerHTML = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 		} catch (e) {
 			map = null;
@@ -111,6 +302,7 @@ export function drive(vm, { log }) {
 					if (line.startsWith("drive: ready")) { f.ready = true; f.via = /via=(\w+)/.exec(line)?.[1] ?? via; }
 					if (line.startsWith("drive: no-can")) note("CAN did not start in AGL, so the values go straight to the broker.", "bad");
 					if (line.startsWith("drive: error")) note(`AGL refused a value: ${line.slice(13)}`, "bad");
+					if (line.startsWith("drive: state ")) { try { climate = JSON.parse(line.slice(13)); showClimate(); } catch {} }
 				}
 			}
 			f.dead = true;
@@ -128,12 +320,15 @@ export function drive(vm, { log }) {
 		try { await f.writer.close(); } catch {}
 		setTimeout(() => { try { if (!f.dead) f.proc.kill(); } catch {} }, 4000);
 	}
+	const TYRES = [220, 216, 217, 222];   // kPa when cold: front left, front right, rear left, rear right
 	setInterval(() => {   // four lines a second; never queue behind a slow guest
 		const f = feed;
 		if (!f || f.dead || f.pending || mode === "park") return;
 		f.pending = true;
 		const line = { speed: Math.round(car.speed), rpm: Math.round(car.rpm), gear: car.gear, left: car.left, right: car.right, hazard: car.hazard,
-			fuel: Math.round(car.fuel), lat: car.lat, lon: car.lon, heading: Math.round(car.heading) };
+			fuel: Math.round(car.fuel), range: Math.round(car.fuel * 4.3), lat: car.lat, lon: car.lon, heading: Math.round(car.heading),
+			outside: Math.round(car.outside), inside: Math.round(car.inside), locks: car.locks,
+			tyres: TYRES.map((t, i) => Math.round(t + car.warm * (i < 2 ? 14 : 11) - (i === 0 ? car.flat : 0))) };
 		f.writer.write(`${JSON.stringify(line)}\n`).catch(() => { f.dead = true; }).finally(() => { f.pending = false; });
 	}, 250);
 
@@ -153,17 +348,24 @@ export function drive(vm, { log }) {
 		try {
 			if (next === "park") {
 				setPressed("park");
-				Object.assign(car, { speed: 0, rpm: 0, gear: 0, left: false, right: false, hazard: false });
+				Object.assign(car, { speed: 0, rpm: 0, gear: 0, left: false, right: false, hazard: false, rev: false });
 				Object.assign(input, { gas: 0, brake: 0, steer: 0 });
+				Object.assign(pedal, { gas: 0, brake: 0, steer: 0 });
+				routeLine(false); tip("");
 				await stopFeed();
-				note("Parked. Nothing is sent to AGL.");
+				note("Parked, engine off. Nothing is sent to AGL.");
 			} else {
 				let told = true, why = "";
 				if (!feed) { try { await startFeed(); } catch (e) { told = false; why = String(e?.message ?? e); } }
-				Object.assign(car, { left: false, right: false, hazard: false });
+				Object.assign(car, { left: false, right: false, hazard: false, rev: false });
+				Object.assign(input, { gas: 0, brake: 0, steer: 0 });
+				let onRoads = false;
+				if (next === "auto") { if (!roads) refreshRoads(); onRoads = seed(); autoT = 0; }
+				else routeLine(false);
 				setPressed(next);
-				autoT = 0;
-				const how = next === "auto" ? "The car drives itself: it speeds up, cruises, turns and stops, over and over." : "You drive. Click the map, then use the arrow keys or W A S D.";
+				const how = next === "manual" ? "You drive. Click the map, then use the arrow keys or W A S D."
+					: onRoads ? "The car drives itself along the streets on the map: it slows for bends, indicates before it turns and stops at some junctions."
+					: "The car drives itself: it speeds up, cruises, turns and stops (no roads to follow: the map has not loaded).";
 				if (told) note(how, "ok"); else note(`${how} AGL is not being told (${why}).`, "bad");
 				if (next === "manual") $("drive-map").focus();
 			}
@@ -189,6 +391,14 @@ export function drive(vm, { log }) {
 		showIndicators();
 	};
 	for (const k of ["left", "right", "hazard"]) $(`drive-${k}`).onclick = () => indicate(k);
+	const backToRoad = () => {
+		if (mode !== "manual") return;
+		if (!roads) refreshRoads();
+		const speed = car.speed;
+		if (seed()) { car.speed = Math.min(Math.abs(speed), 30); car.rev = false; pedal.steer = 0; } else tip("No road found near the car yet.");
+		$("drive-map").focus();
+	};
+	$("drive-reset").onclick = backToRoad;
 	const keys = new Set();
 	const KEYMAP = { ArrowUp: "gas", w: "gas", ArrowDown: "brake", s: "brake", " ": "brake", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
 	const readKeys = () => {
@@ -199,7 +409,8 @@ export function drive(vm, { log }) {
 	view.addEventListener("keydown", (e) => {
 		if (mode !== "manual" || e.ctrlKey || e.metaKey || e.altKey) return;
 		const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-		if (k === "q") indicate("left"); else if (k === "e") indicate("right"); else if (k === "h") indicate("hazard");
+		if (k === "q") { if (!e.repeat) indicate("left"); } else if (k === "e") { if (!e.repeat) indicate("right"); } else if (k === "h") { if (!e.repeat) indicate("hazard"); }
+		else if (k === "r") { if (!e.repeat) backToRoad(); }
 		else if (KEYMAP[k]) { keys.add(KEYMAP[k]); readKeys(); } else return;
 		e.preventDefault();
 	});
@@ -214,68 +425,103 @@ export function drive(vm, { log }) {
 	$("drive-map").addEventListener("pointerdown", () => $("drive-map").focus());
 
 	// ---- the car model, every animation frame
-	let autoT = 0, last = performance.now(), blinkT = 0, slow = 0, mapAt = 0;
-	function autopilot(dt) {   // a loop of about a minute: targets for speed and steering
-		autoT = (autoT + dt) % 64;
-		const t = autoT;
-		const target = t < 4 ? 0 : t < 16 ? 50 : t < 22 ? 30 : t < 40 ? 100 : t < 52 ? 60 : 0;
-		const gap = target - car.speed;
-		input.gas = gap > -1 ? Math.max(0, Math.min(1, gap / 25 + (target > 0 ? 0.12 : 0))) : 0;
-		input.brake = gap < -3 || (target === 0 && car.speed > 0) ? Math.max(0.15, Math.min(1, -gap / 30)) : 0;
-		const turning = (t > 16 && t < 21) ? 1 : (t > 44 && t < 49) ? -1 : 0;
-		input.steer = turning * 0.55;
-		car.right = turning > 0; car.left = turning < 0; car.hazard = t > 60;
-	}
+	let last = performance.now(), blinkT = 0, slow = 0, mapAt = 0, checkAt = 0, lineAt = 0, offRoad = false, revHold = 0, autoSteer = false;
 	function step(now) {
 		const dt = Math.min(0.3, (now - last) / 1000);
 		last = now;
 		if (mode !== "park") {
-			if (mode === "auto") autopilot(dt);
-			const reversing = car.speed < 0 || (car.speed === 0 && input.brake && !input.gas && mode === "manual" && car.reverseArmed);
-			if (car.speed === 0 && !input.brake) car.reverseArmed = true;   // brake released at a standstill: the next brake press reverses
-			if (input.gas) car.reverseArmed = false;
-			if (reversing) {
-				car.speed = input.brake ? Math.max(-20, car.speed - 9 * dt) : Math.min(0, car.speed + (input.gas ? 30 : 6) * dt);
+			const routed = mode === "auto" && roads && route.pts.length > 1;
+			if (routed) autoRoad(dt); else if (mode === "auto") autoTimed(dt);
+			autoSteer = routed;
+			// pedals and wheel move towards what is asked: quick, but not instant
+			if (car.fuel <= 0) input.gas = 0;   // an empty tank
+			pedal.gas += (input.gas - pedal.gas) * Math.min(1, dt * 7);
+			pedal.brake += (input.brake - pedal.brake) * Math.min(1, dt * 12);
+			pedal.steer += (input.steer - pedal.steer) * Math.min(1, dt * (input.steer === 0 || input.steer * pedal.steer < 0 ? 7 : 3.4));
+			// forwards and backwards. Holding the brake at a standstill selects reverse; accelerating out of it selects drive.
+			if (mode === "manual" && !car.rev && Math.abs(car.speed) < 0.3 && input.brake && !input.gas) { revHold += dt; if (revHold > 0.4) car.rev = true; } else revHold = 0;
+			if (car.rev) {
+				const a = -pedal.brake * 9 + pedal.gas * 30 + 1.2;   // here the brake key drives backwards and the accelerator stops
+				car.speed = clamp(car.speed + a * dt, -25, 0);
+				if (car.speed === 0 && input.gas && !input.brake) car.rev = false;
 			} else {
-				let a = input.gas * 12 * (1 - car.speed / 215) - input.brake * 34 - 0.6 - 0.00018 * car.speed ** 2;
-				car.speed = Math.max(0, Math.min(210, car.speed + a * dt));
+				let a = pedal.gas * 13 * (1 - car.speed / 205) - pedal.brake * 32 - 0.5 - 0.00016 * car.speed ** 2;
+				if (offRoad && car.speed > 25) a -= (car.speed - 25) * 0.9;   // grass and kerbs slow a car down
+				car.speed = clamp(car.speed + a * dt, 0, 200);
 			}
-			const v = Math.abs(car.speed);
-			if (car.speed < 0) car.gear = -1;
+			const v = Math.abs(car.speed), ms = v / 3.6;
+			if (car.speed < 0 || car.rev) car.gear = -1;
 			else if (v < 0.5) car.gear = 0;
 			else {
 				if (car.gear < 1) car.gear = 1;
 				const r = v * GEARS[car.gear - 1] * K_RPM;
-				if (r > 3400 + 2000 * input.gas && car.gear < GEARS.length) car.gear++;
-				else if (r < 1500 && car.gear > 1) car.gear--;
+				if (r > 2600 + 2800 * pedal.gas && car.gear < GEARS.length) car.gear++;
+				else if (r < 1350 && car.gear > 1) car.gear--;
 			}
 			const ratio = car.gear > 0 ? GEARS[car.gear - 1] : GEARS[0];
-			const target = Math.max(IDLE + (v < 3 ? 2400 * input.gas : 0), v * ratio * K_RPM);
+			const target = Math.max(IDLE + (v < 3 ? 2400 * pedal.gas : 0), v * ratio * K_RPM);
 			car.rpm += (Math.min(REDLINE, target) - car.rpm) * Math.min(1, dt * 6);
-			// steering: tighter when slow, and none when standing
-			const yaw = input.steer * Math.min(1, v / 8) * (62 / (1 + v / 45));   // degrees per second
-			car.heading = (car.heading + yaw * dt * (car.speed < 0 ? -1 : 1) + 360) % 360;
-			const metres = car.speed / 3.6 * dt, h = car.heading * Math.PI / 180;
-			car.lat += metres * Math.cos(h) / 111320;
-			car.lon += metres * Math.sin(h) / (111320 * Math.cos(car.lat * Math.PI / 180));
-			car.fuel = Math.max(0, car.fuel - (0.002 + 0.02 * input.gas) * dt);
+			if (routed) followRoute(dt);
+			else {
+				// steering as a car's: the front wheels turn up to 34°, less the faster it goes (what the tyres can hold)
+				const yaw = pedal.steer * Math.min(ms * 0.25, 6.5 / Math.max(ms, 0.1)) / RAD;   // degrees per second
+				car.heading = (car.heading + yaw * dt * (car.speed < 0 ? -1 : 1) + 360) % 360;
+				const metres = car.speed / 3.6 * dt, h = car.heading * RAD;
+				car.x += metres * Math.sin(h); car.y += metres * Math.cos(h);
+			}
+			[car.lon, car.lat] = toLL(car.x, car.y);
+			car.fuel = Math.max(0, car.fuel - (0.0015 + 0.012 * pedal.gas) * dt);
+			car.warm += (Math.min(1, v / 90) - car.warm) * dt / 240;                 // tyres warm up over minutes
+			// the cabin: towards what AGL's HVAC page asks for, as fast as its fan blows; below the outside
+			// temperature only with the A/C on. Until the page has been read: a plain 22 °C.
+			if (!climate) car.inside += (22 - car.inside) * dt / 90;
+			else {
+				const set = ((climate.driver ?? 22) + (climate.passenger ?? climate.driver ?? 22)) / 2, fan = clamp((climate.fan ?? 30) / 100, 0, 1);   // no fan value yet: a gentle automatic one
+				const goal = fan === 0 ? car.outside + 2 : (set < car.outside && climate.ac === false ? car.outside : set);
+				car.inside += (goal - car.inside) * dt / (fan === 0 ? 400 : 25 + 90 * (1 - fan));
+			}
+			camB = (camB + turnTo(car.heading, camB) * Math.min(1, dt * 3.2) + 360) % 360;
+			if (now - checkAt > 500) {   // twice a second: keep the roads around the car known, and notice leaving them
+				checkAt = now;
+				const far = !roadsAt || Math.hypot(car.x - roadsAt.x, car.y - roadsAt.y) > 140;
+				if (mapReady && (far || (routed && route.pts.at(-1).d - route.s < 150))) refreshRoads();
+				if (mode === "auto" && roads && route.pts.length < 2) seed();
+				offRoad = mode === "manual" && !!roads && !roads.nearest(car.x, car.y, 13);
+				tip(car.fuelling ? (Math.abs(car.speed) < 1 ? "Refuelling…" : "Stopping to refuel") : car.fuel <= 0 ? "Out of fuel. Press Refuel."
+					: mode !== "manual" ? "" : car.rev ? "Reverse" : offRoad ? "Off the road. Press R to go back to it." : "");
+				if (Math.hypot(car.x - navAt.x, car.y - navAt.y) > 150) syncNav();
+				if (climate) showClimate();
+			}
+			if (routed && now - lineAt > 600) { lineAt = now; routeLine(true); }
 			// the map follows every frame on a fast machine; where frames are slow, a few times a second
 			slow += ((dt > 0.05 ? 1 : 0) - slow) * 0.05;
 			if (map && !$("drive").hidden && (slow < 0.5 || now - mapAt > 250)) { mapAt = now; map.jumpTo(camera()); }
+		} else {
+			car.inside += (car.outside - car.inside) * dt / 300;   // parked, engine off: the cabin drifts back to the outside
+			car.warm += (0 - car.warm) * dt / 300;
 		}
+		// the things that happen parked or not: fuel going in, a tyre going down
+		if (car.fuelling && Math.abs(car.speed) < 1) { car.fuel = Math.min(100, car.fuel + 9 * dt); if (car.fuel >= 100) car.fuelling = false; }
+		car.flat += ((car.puncture ? 125 : 0) - car.flat) * dt / (car.puncture ? 9 : 3);
+		put("car-refuel", car.fuelling ? "Stop refuelling" : "Refuel");
 		blinkT += dt;
 		const blink = blinkT % 0.7 < 0.35;
 		$("car-l").dataset.on = (car.left || car.hazard) && blink ? "1" : "0";
 		$("car-r").dataset.on = (car.right || car.hazard) && blink ? "1" : "0";
 		if (!$("drive").hidden) {
-			$("g-speed").textContent = Math.round(Math.abs(car.speed));
-			$("g-rpm").textContent = mode === "park" ? 0 : Math.round(car.rpm / 20) * 20;
-			$("g-gear").textContent = mode === "park" ? "P" : car.gear < 0 ? "R" : car.gear === 0 ? "N" : car.gear;
-			$("g-fuel").textContent = Math.round(car.fuel);
+			const icon = $("drive-car");
+			icon.style.setProperty("--turn", `${clamp(turnTo(car.heading, camB), -40, 40).toFixed(1)}deg`);
+			icon.dataset.brake = mode !== "park" && (car.rev ? pedal.gas : pedal.brake) > 0.1 ? "1" : "0";
+			put("g-speed", Math.round(Math.abs(car.speed)));
+			put("g-rpm", mode === "park" ? 0 : Math.round(car.rpm / 20) * 20);
+			put("g-gear", mode === "park" ? "P" : car.gear < 0 ? "R" : car.gear === 0 ? "N" : car.gear);
+			put("g-fuel", Math.round(car.fuel));
 		}
 		requestAnimationFrame(step);
 	}
+	goTo(place.value);
 	requestAnimationFrame(step);
 	setPressed("park");
 	$("btn-drive").hidden = false;
+	return { car, route, get map() { return map; }, get roads() { return roads; } };   // for tests and the curious (undash.drive)
 }
