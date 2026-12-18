@@ -38,7 +38,14 @@ accelerator, in gear). Below the map you see the litres left, the consumption no
 in L/100 km, and the range, which is the fuel left divided by what this trip has actually used,
 as a real trip computer does. Hard acceleration and speed cost fuel; a steady 50 km/h is cheap.
 Under 10 % the map says so; an empty tank stops the engine until you refuel. AGL's dashboard gets
-the level and the range.
+the level and the range, on the fuel signals and on the traction-battery ones
+(`Vehicle.Powertrain.TractionBattery.StateOfCharge.Current` and `.Range`): the Flutter demo of
+AGL 20 shows a battery, so that image starts in the electric car.
+
+The engine has temperatures too: the coolant warms towards 90 °C, quicker under load, the oil
+follows towards about 100 °C, and both cool when the car is parked. They go to
+`Vehicle.Powertrain.CombustionEngine.ECT` and `.EOT` and `Vehicle.OBD.CoolantTemperature`; the
+electric car sends `TractionBattery.Temperature.Average` instead.
 
 ## How a value reaches the dashboard
 

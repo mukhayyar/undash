@@ -184,7 +184,7 @@ async function boot() {
 	fixups(vm);
 	try { panel(vm, { config, images, demo, disk: AGL.disk, audio: dev.audio, gpu, relayUrl, cpus: vm.stats().cpus ?? cpus, log: (m) => console.log(m) }); }
 	catch (e) { console.warn("panel", e); }
-	{ try { globalThis.undash.drive = drive(vm, { log: (m) => console.log(m) }); } catch (e) { console.warn("drive", e); } }
+	{ try { globalThis.undash.drive = drive(vm, { demo, log: (m) => console.log(m) }); } catch (e) { console.warn("drive", e); } }
 }
 
 // Settings a newer image carries in its files (image/overlay/), applied at boot to an image built

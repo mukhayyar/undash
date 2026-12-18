@@ -48,8 +48,20 @@ def signals(v):
         out["Vehicle.Body.Lights.DirectionIndicator.Right.IsSignaling"] = bool(v.get("right")) or hazard
         out["Vehicle.Body.Lights.Hazard.IsSignaling"] = hazard
     if "fuel" in v:
+        # The level and the range go to the fuel signals and to the traction-battery ones: AGL's
+        # dashboards differ in which they show (the Flutter demo of AGL 20 shows a battery).
+        metres = int(v.get("range", v["fuel"] * 4.3) * 1000)
         out["Vehicle.Powertrain.FuelSystem.RelativeLevel"] = int(v["fuel"])
-        out["Vehicle.Powertrain.FuelSystem.Range"] = int(v.get("range", v["fuel"] * 4.3) * 1000)   # metres
+        out["Vehicle.Powertrain.FuelSystem.Range"] = metres
+        out["Vehicle.Powertrain.TractionBattery.StateOfCharge.Current"] = float(round(v["fuel"]))
+        out["Vehicle.Powertrain.TractionBattery.Range"] = metres
+    if "coolant" in v:
+        out["Vehicle.Powertrain.CombustionEngine.ECT"] = float(v["coolant"])
+        out["Vehicle.OBD.CoolantTemperature"] = float(v["coolant"])
+    if "oil" in v:
+        out["Vehicle.Powertrain.CombustionEngine.EOT"] = float(v["oil"])
+    if "battemp" in v:
+        out["Vehicle.Powertrain.TractionBattery.Temperature.Average"] = float(v["battemp"])
     if "outside" in v:
         out["Vehicle.Exterior.AirTemperature"] = float(v["outside"])
     if "inside" in v:

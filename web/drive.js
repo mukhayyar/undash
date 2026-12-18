@@ -54,7 +54,7 @@ function loadMapLibre() {
 	});
 }
 
-export function drive(vm, { log }) {
+export function drive(vm, { log, demo }) {
 	const sh = async (script, opts = {}) => { const r = await vm.exec("sh", ["-c", script], { user: "root", timeout: 30000, ...opts }); return (r.stdout + r.stderr).trim(); };
 	const note = (text, tone) => { $("drive-note").textContent = text; $("drive-note").dataset.tone = tone ?? ""; };
 	const put = (id, text) => { const el = $(id); text = String(text); if (el.textContent !== text) el.textContent = text; };   // no DOM write when nothing changed
@@ -63,7 +63,7 @@ export function drive(vm, { log }) {
 	// x east and y north of the place's origin, in metres; heading in degrees clockwise from north
 	const car = { x: 0, y: 0, lat: 0, lon: 0, heading: 0, speed: 0, rpm: 0, gear: 0, fuel: 70, left: false, right: false, hazard: false,
 		rev: false, outside: 24, inside: 24, warm: 0, flat: 0, locks: [false, true], fuelling: false,
-		units: 0, range: 0, use: null, tripKm: 0, tripUse: 0 };   // units: litres (or kWh) in the tank
+		units: 0, range: 0, use: null, tripKm: 0, tripUse: 0, coolant: 24, oil: 24, battemp: 24 };   // units: litres (or kWh) in the tank
 	let spec = CARS.sedan, fuelRate = 20;   // fuelRate: how many times faster than real the tank empties
 	let climate = null;   // what AGL's HVAC page has set, once the feed has read it
 	const input = { gas: 0, brake: 0, steer: 0 };     // what the driver (or the autopilot) asks for
@@ -96,7 +96,7 @@ export function drive(vm, { log }) {
 	const goTo = (name) => {
 		const [lat, lon, heading, outside] = PLACES[name];
 		Object.assign(origin, { lat, lon, kx: KY * Math.cos(lat * RAD) });
-		Object.assign(car, { x: 0, y: 0, lat, lon, heading, speed: 0, outside, inside: outside, warm: 0 });
+		Object.assign(car, { x: 0, y: 0, lat, lon, heading, speed: 0, outside, inside: outside, warm: 0, coolant: outside, oil: outside, battemp: outside });
 		camB = heading; roads = null; route.pts = []; wantSnap = true; atlas.clear();
 		route.goal = route.arrived = false; destPin?.remove(); $("drive-clear").hidden = true;
 		$("car-outside").value = outside; $("car-outside-out").textContent = `${outside} °C`;
@@ -120,11 +120,14 @@ export function drive(vm, { log }) {
 		spec = CARS[key] ?? CARS.sedan;
 		Object.assign(car, { units: spec.tank * level, fuel: level * 100, gear: 0, rpm: 0, tripKm: 0, tripUse: 0, use: null });
 		document.querySelector("#drive-car rect").setAttribute("fill", spec.colour);
+		put("g-fuel-label", spec.ev ? "Battery" : "Fuel"); put("car-fuelrate-label", spec.ev ? "Energy is used" : "Fuel is used");
 	};
 	for (const [key, c] of Object.entries(CARS)) $("car-type").append(new Option(c.name, key));
 	$("car-type").onchange = (e) => pickCar(e.target.value);
 	$("car-fuelrate").onchange = (e) => { fuelRate = Number(e.target.value) || 1; };
-	pickCar("sedan");
+	// The Flutter demo of AGL 20 (the image with the app store) shows a battery, not a fuel gauge: start in the electric car there.
+	pickCar(demo === "app-market" ? "ev" : "sedan");
+	$("car-type").value = demo === "app-market" ? "ev" : "sedan";
 	$("car-puncture").onclick = (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); car.puncture = on; };
 	for (const [i, id] of [[0, "car-lock-l"], [1, "car-lock-r"]]) $(id).onclick = (e) => { car.locks[i] = !car.locks[i]; e.currentTarget.setAttribute("aria-pressed", String(car.locks[i])); };
 	$("car-outside").oninput = (e) => { car.outside = Number(e.target.value); $("car-outside-out").textContent = `${car.outside} °C`; };
@@ -432,6 +435,7 @@ export function drive(vm, { log }) {
 		const line = { speed: Math.round(car.speed), rpm: Math.round(car.rpm), gear: car.gear, left: car.left, right: car.right, hazard: car.hazard,
 			fuel: Math.round(car.fuel), range: Math.round(car.range), lat: car.lat, lon: car.lon, heading: Math.round(car.heading),
 			outside: Math.round(car.outside), inside: Math.round(car.inside), locks: car.locks,
+			...(spec.ev ? { battemp: Math.round(car.battemp) } : { coolant: Math.round(car.coolant), oil: Math.round(car.oil) }),
 			tyres: spec.tyres.map((t, i) => Math.round(t + car.warm * (i < 2 ? 14 : 11) - (i === 0 ? car.flat : 0))) };
 		f.writer.write(`${JSON.stringify(line)}\n`).catch(() => { f.dead = true; }).finally(() => { f.pending = false; });
 	}, 250);
@@ -589,10 +593,17 @@ export function drive(vm, { log }) {
 			car.units = clamp(car.units - perHour * dt / 3600 * fuelRate, 0, spec.tank);
 			car.fuel = car.units / spec.tank * 100;
 			car.tripKm += ms * dt / 1000; car.tripUse += perHour * dt / 3600;
+			// Temperatures: the engine warms towards 90 °C (the thermostat's), quicker under load, the oil
+			// after it towards about 100; a battery warms a little with the current drawn.
+			car.coolant += (90 - car.coolant) * dt / (150 / (1 + kW / 15));
+			car.oil += (car.coolant + 8 + Math.min(12, kW / 8) - car.oil) * dt / 120;
+			car.battemp += (Math.min(45, car.outside + 4 + kW / 4) - car.battemp) * dt / 200;
 			const now100 = v > 3 ? perHour / v * 100 : null;
 			car.use = now100 === null ? null : (car.use ?? now100) + (now100 - (car.use ?? now100)) * Math.min(1, dt * 1.5);
-			const avg = car.tripKm > 0.3 ? clamp(car.tripUse / car.tripKm * 100, spec.rated * 0.4, spec.rated * 4) : spec.rated;
-			car.avg = avg; car.range = car.units / (avg * fuelRate) * 100;
+			// The average starts from the car's usual figure and moves to what this trip uses (the first
+			// 2 km count as driven at the usual figure), so pulling away does not make the range jump.
+			const avg = clamp((car.tripUse + spec.rated * 0.02) / (car.tripKm + 2) * 100, spec.rated * 0.4, spec.rated * 4);
+			car.avg = avg; car.range = car.units / avg * 100;
 			car.warm += (Math.min(1, v / 90) - car.warm) * dt / 240;                 // tyres warm up over minutes
 			// the cabin: towards what AGL's HVAC page asks for, as fast as its fan blows; below the outside
 			// temperature only with the A/C on. Until the page has been read: a plain 22 °C.
@@ -621,11 +632,12 @@ export function drive(vm, { log }) {
 			if (map && !$("drive").hidden && (slow < 0.5 || now - mapAt > 250)) { mapAt = now; if (overview) carPin?.setLngLat(toLL(car.x, car.y)); else map.jumpTo(camera()); }
 		} else {
 			car.inside += (car.outside - car.inside) * dt / 300;   // parked, engine off: the cabin drifts back to the outside
+			for (const k of ["coolant", "oil", "battemp"]) car[k] += (car.outside - car[k]) * dt / 900;   // and the engine cools
 			car.warm += (0 - car.warm) * dt / 300;
 		}
 		// the things that happen parked or not: fuel going in, a tyre going down
 		if (car.fuelling && Math.abs(car.speed) < 1) { car.units = Math.min(spec.tank, car.units + spec.tank * 0.09 * dt); car.fuel = car.units / spec.tank * 100; if (car.units >= spec.tank) car.fuelling = false; }
-		if (mode === "park") car.range = car.units / ((car.avg ?? spec.rated) * fuelRate) * 100;
+		if (mode === "park") car.range = car.units / (car.avg ?? spec.rated) * 100;
 		car.flat += ((car.puncture ? 125 : 0) - car.flat) * dt / (car.puncture ? 9 : 3);
 		put("car-refuel", car.fuelling ? (spec.ev ? "Stop charging" : "Stop refuelling") : spec.ev ? "Charge" : "Refuel");
 		if (!$("drive").hidden && now - infoAt > 400) {
@@ -633,7 +645,7 @@ export function drive(vm, { log }) {
 			const u = spec.ev ? "kWh" : "L";
 			put("car-fuel-info", `${spec.ev ? "Battery" : "Tank"}: ${car.units.toFixed(1)} of ${spec.tank} ${u}. `
 				+ `Using ${mode === "park" ? "nothing (engine off)" : car.use === null ? (spec.ev ? "0.5 kW standing" : `${spec.idleLph} L an hour at idle`) : `${Math.max(0, car.use).toFixed(1)} ${u}/100 km now`}`
-				+ `, ${(car.avg ?? spec.rated).toFixed(1)} on average. Range ${Math.round(car.range)} km${fuelRate > 1 ? ` (with fuel used ${fuelRate} times faster)` : ""}. Trip ${car.tripKm.toFixed(1)} km.`);
+				+ `, ${(car.avg ?? spec.rated).toFixed(1)} on average. ${spec.ev ? `Battery ${Math.round(car.battemp)} °C` : `Coolant ${Math.round(car.coolant)} °C, oil ${Math.round(car.oil)} °C`}. Range ${Math.round(car.range)} km${fuelRate > 1 ? ` (at real consumption; the ${spec.ev ? "battery" : "tank"} is emptying ${fuelRate} times faster)` : ""}. Trip ${car.tripKm.toFixed(1)} km.`);
 		}
 		blinkT += dt;
 		const blink = blinkT % 0.7 < 0.35;
