@@ -52,6 +52,18 @@ The ready-to-boot images are AGL's own files after `undash prepare` and `image/b
 nothing else. A browser without WebGL 2 gets the Qt demo, because the Flutter one cannot draw there;
 for the same reason `undash check` (Node, no GPU) only reports that the Flutter image boots.
 
+### A third one: Flutter with an app store
+
+The site's switch has a third entry, **App Market**: a build of the Flutter demo for the
+Raspberry Pi 4 (AGL 20 "trout") that adds an app store, `agl_app_store` ("AGL PENS App Store" on
+its tile), with two sources, PensHub and Flathub. Try it at <https://agl.mukhayyar.my.id/?demo=app-market>
+([erofs, 611 MB](https://agl-img.mukhayyar.my.id/distros/agl-app-market-6b1ceb01f79a7d95.erofs)).
+It shows that an image built for a board runs here too: `undash prepare` takes the `.wic.xz`
+and uses its root file system; unkernel's kernel replaces the board's. In the test here the store
+opened and Flatpak fetched Flathub's catalogue through the site's relay; the PensHub tab listed no apps.
+
+<p align="center"><img src="docs/app-store.png" width="30%" alt="The AGL Store app running in the tab: tabs PensHub and Flathub, sections Home, Browse, Installed, Settings, Monitor"></p>
+
 <p align="center">
   <img src="docs/apps.png" width="80%" alt="Seven screens of the Qt demo: launcher, HVAC, dashboard, media player, navigation, settings, radio">
 </p>

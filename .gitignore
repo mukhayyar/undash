@@ -6,3 +6,4 @@ image/*.erofs
 .env
 .claude/
 skills-lock.json
+__pycache__/

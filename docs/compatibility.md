@@ -5,6 +5,11 @@ Tested on 2026-12-17 and 18: AGL 22.91.0 "walleye" master snapshots
 unkernel 0.3.0-261211, Node 24.24, and headless Chrome for Testing 159 on a 4-core arm64 server
 **without a GPU** (WebGL ran on Chromium's software renderer). "Not tested" means exactly that.
 
+Also run: a Raspberry Pi 4 image of the Flutter demo with an app store (AGL 20.0.4 "trout",
+`agl-ivi-demo-flutter-raspberrypi4-64.rootfs.wic.xz`, Flutter 3.32.5), on the kernel from `kernel/`:
+it boots to the homescreen and the app store opens; one unit fails at boot (`flatpak-repos-setup`).
+It ships seatd without a unit, so `convert.sh` adds one.
+
 | | Status | Notes |
 | --- | --- | --- |
 | Boot to a shell (`?init=shell`, `check --shell`) | works | 1 to 7 s |
