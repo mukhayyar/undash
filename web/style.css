@@ -95,7 +95,7 @@ main {
 #drive-car rect[data-on="1"] { fill: #ffb347; }
 #drive-car .brake { fill: #6d2323; }
 #drive-car[data-brake="1"] .brake { fill: #ff4a4a; }
-#drive-tip { position: absolute; left: 50%; top: .7rem; transform: translateX(-50%); margin: 0; padding: .3rem .75rem; border-radius: .5rem; background: rgb(13 15 18 / .86); white-space: nowrap; }
+#drive-tip { position: absolute; left: 50%; top: 4.6rem; max-width: calc(100% - 1.5rem); white-space: normal; text-align: center; transform: translateX(-50%); margin: 0; padding: .3rem .75rem; border-radius: .5rem; background: rgb(13 15 18 / .86); }
 #drive-tip:empty { display: none; }
 #drive-view .gauges { position: absolute; left: .6rem; top: .6rem; margin: 0; display: flex; gap: 1.1rem; padding: .45rem .8rem; border-radius: .5rem; background: rgb(13 15 18 / .86); }
 .gauges dt { color: var(--dim); font-size: .85rem; }
@@ -163,3 +163,5 @@ footer { padding: 0 var(--space) .8rem; color: var(--dim); font-size: .9rem; }
 	#console-wrap { height: 60svh; }
 	.tabs .grow { display: none; }
 }
+.car-pin { width: 16px; height: 16px; border-radius: 50%; background: #f2f3f5; border: 3px solid #15181c; box-shadow: 0 1px 4px rgb(0 0 0 / .5); }
+#drive-car[hidden] { display: none; }

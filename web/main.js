@@ -107,8 +107,21 @@ async function boot() {
 	const relayUrl = config.net && q.get("net") !== "0" ? Object.assign(new URL(config.net, location.href), { protocol: location.protocol === "https:" ? "wss:" : "ws:" }).href : null;
 	const net = !relayUrl ? undefined : useWorker ? { kind: "net", backend: { kind: "wisp", servers: [relayUrl] } } : wispBackend(relayUrl);
 	AGL.net = relayUrl;
+	// A disk for AGL's changes (unkernel's "data disk"): without one they live in the guest's memory,
+	// about 1 GB, too little for a Flatpak runtime. The browser keeps the disk in this site's private
+	// storage (OPFS), outside the guest's memory; it holds only what AGL writes. It is erased at every
+	// start, so a restart still begins from the image, unless ?keep=1 asks to keep the changes.
+	// On by default (8 GiB) for the image with an app store, which needs the room; ?disk=N gives any
+	// image an N GiB disk, ?disk=0 none.
+	const wantDisk = q.has("disk") ? Number(q.get("disk")) || 0 : demo === "app-market" ? 8 : 0;
+	const diskGiB = !wantDisk || !useWorker || typeof navigator.storage?.getDirectory !== "function" ? 0 : Math.max(1, Math.min(wantDisk, 64));
+	const keep = diskGiB > 0 && q.get("keep") === "1";
+	const diskName = `undash-${(demo || "image").replace(/[^a-z0-9]/g, "")}`;
+	if (diskGiB && !keep) { try { await (await navigator.storage.getDirectory()).removeEntry("kwdisk", { recursive: true }); } catch {} }
+	AGL.disk = { gib: diskGiB, keep };
 	status("Downloading the kernel and starting Linux…");
-	const vm = await createKernel({
+	const boot = (disks) => createKernel({
+		...(disks ? { disks } : {}),
 		distro: q.get("distro") || images[demo] || config.image,
 		// The site's own kernel (WiFi and CAN: kernel/), unless ?kernel=stock asks for unkernel's.
 		...(config.kernel && q.get("kernel") !== "stock" ? { kernel: new URL(config.kernel, location.href).href, kernelFetch: { cache: "default" } } : {}),
@@ -127,6 +140,14 @@ async function boot() {
 		shm: true,
 		log: (m) => { console.log(m); consoleWrite(new TextEncoder().encode(`${m}\n`)); },
 	});
+	let vm;
+	try { vm = await boot(diskGiB ? [{ kind: "data", template: "bundled", backend: "opfs", name: diskName, size: diskGiB * 2 ** 30 }] : null); }
+	catch (e) {
+		if (!diskGiB) throw e;
+		console.warn(`undash: no disk for AGL's changes (${e?.message ?? e}); they stay in memory`);
+		AGL.disk = { gib: 0, keep: false };
+		vm = await boot(null);
+	}
 	AGL.vm = vm;
 	vm.onOutput(consoleWrite);
 	if (!mode) { $("boot-title").textContent = "Shell mode: the AGL interface is not started."; $("boot-note").textContent = "Use the console. Click here to see the display anyway."; bootEl.querySelector(".spinner").hidden = true; }
@@ -161,7 +182,7 @@ async function boot() {
 	requestAnimationFrame(draw);
 	wireInput(vm);
 	fixups(vm);
-	try { panel(vm, { config, images, demo, audio: dev.audio, gpu, relayUrl, cpus: vm.stats().cpus ?? cpus, log: (m) => console.log(m) }); }
+	try { panel(vm, { config, images, demo, disk: AGL.disk, audio: dev.audio, gpu, relayUrl, cpus: vm.stats().cpus ?? cpus, log: (m) => console.log(m) }); }
 	catch (e) { console.warn("panel", e); }
 	{ try { globalThis.undash.drive = drive(vm, { log: (m) => console.log(m) }); } catch (e) { console.warn("drive", e); } }
 }
@@ -181,7 +202,10 @@ mkdir -p ${term} && printf '[Service]\\nPrivateNetwork=false\\n' > ${term}/zz-un
 	for (let i = 0; i < 60; i++) {   // the terminal server starts during the boot
 		try {
 			if (wifi) await vm.exec("sh", ["-c", "mkdir -p /run/undash && cat > /run/undash/wifi-ap.sh && chmod +x /run/undash/wifi-ap.sh && /run/undash/wifi-ap.sh prepare"], { user: "root", timeout: 15000, input: wifi });
-			await vm.exec("sh", ["-c", `${keys}\n${script}`], { user: "root", timeout: 15000 });
+			// agl-osk-injectd (an on-screen keyboard helper in some images) needs /dev/uinput, which this kernel
+			// lacks: it would restart every two seconds for ever. Stop it for this boot.
+			const osk = "[ -e /dev/uinput ] || { systemctl cat agl-osk-injectd.service >/dev/null 2>&1 && systemctl mask --runtime --now agl-osk-injectd.service >/dev/null 2>&1; }";
+			await vm.exec("sh", ["-c", `${keys}\n${osk}\n${script}`], { user: "root", timeout: 30000 });
 			return;
 		}
 		catch { await new Promise((r) => setTimeout(r, 3000)); }

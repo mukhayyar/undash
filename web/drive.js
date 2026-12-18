@@ -59,8 +59,9 @@ export function drive(vm, { log }) {
 	const origin = { lat: 0, lon: 0, kx: KY };
 	const toXY = ([lon, lat]) => [(lon - origin.lon) * origin.kx, (lat - origin.lat) * KY];
 	const toLL = (x, y) => [origin.lon + x / origin.kx, origin.lat + y / KY];
-	let mode = "park", via = "vss", busy = false, feed = null, map = null, mapTried = false, mapReady = false;
+	let mode = "park", via = "vss", feed = null, map = null, mapTried = false, mapReady = false;
 	let roads = null, roadsAt = null, roadSrc = "openmaptiles", wantSnap = true, camB = 0;
+	let ML = null, overview = false, destPin = null, carPin = null;
 
 	// ---- the explanation of the path
 	const showPath = () => $("drive-path").replaceChildren(...PATHS[via].map(([name, what]) => {
@@ -85,6 +86,7 @@ export function drive(vm, { log }) {
 		Object.assign(origin, { lat, lon, kx: KY * Math.cos(lat * RAD) });
 		Object.assign(car, { x: 0, y: 0, lat, lon, heading, speed: 0, outside, inside: outside, warm: 0 });
 		camB = heading; roads = null; route.pts = []; wantSnap = true;
+		route.goal = route.arrived = false; destPin?.remove(); $("drive-clear").hidden = true;
 		$("car-outside").value = outside; $("car-outside-out").textContent = `${outside} °C`;
 		if (map) map.jumpTo(camera());
 		syncNav();
@@ -146,7 +148,7 @@ export function drive(vm, { log }) {
 	function extend() {
 		const p = route.pts;
 		if (!roads || p.length < 2) return;
-		for (let guard = 0; guard < 60 && p.at(-1).d - route.s < 260; guard++) {
+		for (let guard = 0; !route.goal && guard < 60 && p.at(-1).d - route.s < 260; guard++) {
 			const a = p.at(-2), b = p.at(-1), len = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
 			let next = null;
 			const id = roads.nodeAt(b.x, b.y);
@@ -156,7 +158,8 @@ export function drive(vm, { log }) {
 				for (const w of ws) { w.w = (Math.abs(w.turn) < 25 ? 5 : Math.abs(w.turn) < 110 ? 1.4 : 0.2) * (w.speed <= 18 ? 0.12 : w.speed >= 40 ? 1.6 : 1); total += w.w; }
 				let pick = Math.random() * total;
 				next = ws.find((w) => (pick -= w.w) <= 0) ?? ws[0];
-				if (next) { b.stop = ws.length >= 2 && Math.random() < 0.16; const n = roads.nodes[next.to]; next = { x: n.x, y: n.y, speed: next.speed }; }
+				// a stop only before some of the turns across a junction
+				if (next) { b.stop = ws.length >= 3 && Math.abs(next.turn) > 60 && Math.random() < 0.25; const n = roads.nodes[next.to]; next = { x: n.x, y: n.y, speed: next.speed }; }
 			} else {   // the network was rebuilt from other tiles: rejoin the road under this point
 				const r = roads.nearest(b.x, b.y, 10);
 				const n = r && [r.a, r.b].map((k) => roads.nodes[k]).map((n) => ({ n, dot: ((n.x - b.x) * ux + (n.y - b.y) * uy) / (Math.hypot(n.x - b.x, n.y - b.y) || 1) })).sort((p, q) => q.dot - p.dot)[0];
@@ -170,7 +173,7 @@ export function drive(vm, { log }) {
 	/** The autopilot on roads: a speed for the road, less before bends and stops; indicators before turns. */
 	function autoRoad(dt) {
 		extend();
-		const p = route.pts, s = route.s, end = p.at(-1).d, A = 2.1;   // A: how hard it likes to brake, m/s²
+		const p = route.pts, s = route.s, end = p.at(-1).d, A = 3;   // A: how hard it likes to brake, m/s²
 		const here = at(s);
 		let limit = p[here[2] + 1].speed, turn = 0;
 		const dirs = [];
@@ -183,19 +186,20 @@ export function drive(vm, { log }) {
 		}
 		const stopIn = (dist) => { limit = Math.min(limit, 3.6 * Math.sqrt(2 * A * Math.max(0, dist - 2.5))); };
 		if (car.fuelling) limit = 0;   // pull up to refuel
-		if (end - s < 110) stopIn(end - s - 3);   // nothing planned further (the map is still loading): stop before the end
+		if (route.goal || end - s < 60) stopIn(end - s - 3);   // the destination, or nothing planned further (the map is still loading)
 		for (const pt of p) {
 			if (!pt.stop) continue;
 			const dist = pt.d - s;
 			if (dist < -1) { pt.stop = false; continue; }
 			if (dist > 110) break;
 			stopIn(dist);
-			if (car.speed < 1.5 && dist < 7) { route.wait += dt; if (route.wait > 1.6) { pt.stop = false; route.wait = 0; } }
+			if (car.speed < 1.5 && dist < 7) { route.wait += dt; if (route.wait > 0.5) { pt.stop = false; route.wait = 0; } }
 			break;
 		}
 		const gap = limit - car.speed;
-		input.gas = gap > 0 ? clamp(gap / 14, 0.08, 1) : 0;
-		input.brake = gap < -1.5 ? clamp(-gap / 16, 0.12, 1) : (limit < 1 && car.speed < 3 ? 0.5 : 0);
+		if (route.goal && !route.arrived && end - s < 6 && car.speed < 1.5) { route.arrived = true; tip("You have arrived."); }
+		input.gas = gap > 0 ? clamp(gap / 7, 0.1, 1) : 0;
+		input.brake = gap < -1.5 ? clamp(-gap / 12, 0.15, 1) : (limit < 1 && car.speed < 3 ? 0.5 : 0);
 		car.left = turn < 0; car.right = turn > 0; car.hazard = false;
 	}
 	function followRoute(dt) {
@@ -234,14 +238,71 @@ export function drive(vm, { log }) {
 		roads = built; roadsAt = { x: car.x, y: car.y };
 		return true;
 	}
+	// ---- a destination: the quickest way there along the roads the map has loaded
+	// The map's own gestures (drag, zoom) are for the overview only; the chase view moves by itself.
+	const hands = (on) => { for (const h of ["dragPan", "scrollZoom", "doubleClickZoom", "touchZoomRotate"]) map?.[h]?.[on ? "enable" : "disable"](); for (const h of ["boxZoom", "dragRotate", "keyboard", "touchPitch"]) map?.[h]?.disable(); };
+	function setOverview(on) {
+		if (!mapReady || on === overview) return;
+		overview = on;
+		$("drive-overview").setAttribute("aria-pressed", String(on));
+		$("drive-overview").textContent = on ? "Back to the car" : "Choose a destination";
+		$("drive-car").hidden = on;
+		hands(on);
+		if (on) {
+			carPin ??= new ML.Marker({ element: Object.assign(document.createElement("div"), { className: "car-pin" }) });
+			carPin.setLngLat(toLL(car.x, car.y)).addTo(map);
+			map.easeTo({ center: toLL(car.x, car.y), zoom: 14.6, pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 600 });
+			tip("Click a place on the map: the car drives there. Drag to look around.");
+		} else { carPin?.remove(); map.jumpTo(camera()); tip(""); }
+	}
+	$("drive-overview").onclick = () => { if (!mapReady) return note("The map has not loaded yet.", "bad"); setOverview(!overview); };
+	function setDest([x, y]) {
+		let feats = [];
+		try { feats = map.querySourceFeatures(roadSrc, { sourceLayer: "transportation" }); } catch {}
+		const all = buildRoads(feats, toXY);   // every road the map has loaded, not only those near the car
+		const from = all.nearest(car.x, car.y, 300), to = all.nearest(x, y, 300);
+		if (!from || !to) return tip(to ? "The car is not on this part of the map: move the map so both show." : "No road near that place.");
+		// leave along the road the car is on, in the direction it faces, and arrive at the nearer end of the road clicked
+		const A = all.nodes[from.a], B = all.nodes[from.b];
+		const ahead = Math.cos(turnTo(bearing(A.x, A.y, B.x, B.y), car.heading) * RAD) >= 0 ? from.b : from.a;
+		const last = to.t < 0.5 ? to.a : to.b;
+		const ids = all.path(ahead, last) ?? all.path(ahead === from.a ? from.b : from.a, last);
+		if (!ids) return tip("No way there on the roads the map shows. Try a place nearer, or move the map so the roads between show.");
+		const pts = [{ x: from.x, y: from.y, d: 0, speed: 30 }];
+		const add = (px, py, speed) => { const p = pts.at(-1), len = Math.hypot(px - p.x, py - p.y); if (len > 0.05) pts.push({ x: px, y: py, d: p.d + len, speed }); };
+		for (let i = 0; i < ids.length; i++) {
+			const n = all.nodes[ids[i]], e = i ? all.nodes[ids[i - 1]].out.find((o) => o.to === ids[i]) : null;
+			add(n.x, n.y, e?.speed ?? 30);
+		}
+		add(to.x, to.y, 30);
+		if (pts.length < 2) return tip("The car is already there.");
+		Object.assign(route, { pts, s: 0, i: 0, wait: 0, goal: true, arrived: false });
+		Object.assign(car, { x: from.x, y: from.y });
+		destPin ??= new ML.Marker({ color: "#2f6bff" });
+		destPin.setLngLat(toLL(to.x, to.y)).addTo(map);
+		$("drive-clear").hidden = false;
+		const km = pts.at(-1).d / 1000;
+		setOverview(false);
+		routeLine(true);
+		if (mode === "park") setMode("auto");
+		const msg = `Driving to the place you chose: ${km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`} along the roads.`;
+		if (mode === "auto") { how = msg; note(msg, "ok"); } else note(`The way to the place you chose is on the map (${km.toFixed(1)} km). Choose Auto drive to have the car take it.`, "ok");
+	}
+	function clearDest() {
+		route.goal = false; route.arrived = false;
+		destPin?.remove();
+		$("drive-clear").hidden = true;
+		if (mode === "auto") note("The car drives itself along the streets on the map: it slows for bends and indicates before it turns.", "ok");
+	}
+	$("drive-clear").onclick = clearDest;
 	const routeLine = (on) => {
 		const src = mapReady && map.getSource("undash-route");
 		if (!src) return;
 		const coords = [];
 		if (on && route.pts.length > 1) {
-			const h = at(route.s);
+			const h = at(route.s), far = route.goal ? Infinity : route.s + 220;
 			coords.push(toLL(h[0], h[1]));
-			for (let i = h[2] + 1; i < route.pts.length && route.pts[i].d < route.s + 220; i++) coords.push(toLL(route.pts[i].x, route.pts[i].y));
+			for (let i = h[2] + 1; i < route.pts.length && route.pts[i].d < far; i++) coords.push(toLL(route.pts[i].x, route.pts[i].y));
 		}
 		src.setData({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords.length > 1 ? coords : [] } });
 	};
@@ -250,7 +311,10 @@ export function drive(vm, { log }) {
 		mapTried = true;
 		try {
 			const maplibregl = await loadMapLibre();
-			map = new maplibregl.Map({ container: "drive-map", style: STYLE, interactive: false, attributionControl: false, maxPitch: 75, ...camera() });
+			ML = maplibregl;
+			map = new maplibregl.Map({ container: "drive-map", style: STYLE, attributionControl: false, maxPitch: 75, minZoom: 14, ...camera() });
+			hands(false);
+			map.on("click", (e) => { if (overview || mode === "auto") setDest(toXY([e.lngLat.lng, e.lngLat.lat])); });
 			map.on("error", (e) => log(`drive map: ${e?.error?.message ?? e}`));
 			map.on("styleimagemissing", () => {});
 			map.once("load", () => {
@@ -281,7 +345,6 @@ export function drive(vm, { log }) {
 
 	// ---- the feed into AGL
 	async function startFeed() {
-		note("Starting the feed inside AGL (Python takes a few seconds here)…");
 		const src = await (await fetch("/guest/drive.py")).text();
 		const pre = await sh(`mkdir -p ${DIR} && cat > ${DIR}/drive.py && systemctl is-active kuksa-databroker`, { input: src });
 		if (!/^active/m.test(pre)) throw new Error("AGL's signal broker (kuksa-databroker) is not running yet; try again in a moment");
@@ -341,41 +404,42 @@ export function drive(vm, { log }) {
 		place.disabled = name !== "park";
 		for (const r of document.querySelectorAll("#drive-via input")) r.disabled = name !== "park" || (r.value === "can" && !!$("drive-can-why").textContent);
 	};
-	async function setMode(next) {
-		if (busy || next === mode) return;
-		busy = true;
-		for (const b of Object.values(modes)) b.disabled = true;
-		try {
-			if (next === "park") {
-				setPressed("park");
-				Object.assign(car, { speed: 0, rpm: 0, gear: 0, left: false, right: false, hazard: false, rev: false });
-				Object.assign(input, { gas: 0, brake: 0, steer: 0 });
-				Object.assign(pedal, { gas: 0, brake: 0, steer: 0 });
-				routeLine(false); tip("");
-				await stopFeed();
-				note("Parked, engine off. Nothing is sent to AGL.");
-			} else {
-				let told = true, why = "";
-				if (!feed) { try { await startFeed(); } catch (e) { told = false; why = String(e?.message ?? e); } }
-				Object.assign(car, { left: false, right: false, hazard: false, rev: false });
-				Object.assign(input, { gas: 0, brake: 0, steer: 0 });
-				let onRoads = false;
-				if (next === "auto") { if (!roads) refreshRoads(); onRoads = seed(); autoT = 0; }
-				else routeLine(false);
-				setPressed(next);
-				const how = next === "manual" ? "You drive. Click the map, then use the arrow keys or W A S D."
-					: onRoads ? "The car drives itself along the streets on the map: it slows for bends, indicates before it turns and stops at some junctions."
-					: "The car drives itself: it speeds up, cruises, turns and stops (no roads to follow: the map has not loaded).";
-				if (told) note(how, "ok"); else note(`${how} AGL is not being told (${why}).`, "bad");
-				if (next === "manual") $("drive-map").focus();
-			}
-			showIndicators();
-		} catch (e) {
-			note(`Could not start: ${e?.message ?? e}`, "bad");
-		} finally {
-			busy = false;
-			for (const b of Object.values(modes)) b.disabled = false;
+	const HOW = {
+		manual: "You drive. Click the map, then use the arrow keys or W A S D.",
+		roads: "The car drives itself along the streets on the map: it slows for bends and indicates before it turns.",
+		loop: "The car drives itself: it speeds up, cruises, turns and stops (no roads to follow: the map has not loaded).",
+	};
+	let how = "", feedP = null;
+	// The feed takes Python a few seconds to start inside AGL: the car drives at once, AGL joins in when it is ready.
+	function ensureFeed() {
+		if (feed || feedP) return note(how, "ok");
+		note(`${how} Telling AGL starts in a few seconds…`);
+		feedP = startFeed().then(() => { if (mode !== "park") note(how, "ok"); }, (e) => { if (mode !== "park") note(`${how} AGL is not being told (${e?.message ?? e}).`, "bad"); })
+			.finally(() => { feedP = null; if (mode === "park") stopFeed(); });
+	}
+	function setMode(next) {
+		if (next === mode) return;
+		if (next === "park") {
+			setPressed("park");
+			Object.assign(car, { speed: 0, rpm: 0, gear: 0, left: false, right: false, hazard: false, rev: false });
+			Object.assign(input, { gas: 0, brake: 0, steer: 0 });
+			Object.assign(pedal, { gas: 0, brake: 0, steer: 0 });
+			if (!route.goal) routeLine(false);
+			tip("");
+			stopFeed();
+			note("Parked, engine off. Nothing is sent to AGL.");
+		} else {
+			Object.assign(car, { left: false, right: false, hazard: false, rev: false });
+			Object.assign(input, { gas: 0, brake: 0, steer: 0 });
+			let onRoads = false;
+			if (next === "auto") { if (!roads) refreshRoads(); onRoads = route.goal && route.pts.length > 1 ? true : seed(); autoT = 0; }
+			else if (!route.goal) routeLine(false);
+			setPressed(next);
+			how = next === "manual" ? HOW.manual : onRoads ? HOW.roads : HOW.loop;
+			ensureFeed();
+			if (next === "manual") $("drive-map").focus();
 		}
+		showIndicators();
 	}
 	modes.park.onclick = () => setMode("park");
 	modes.auto.onclick = () => setMode("auto");
@@ -445,7 +509,7 @@ export function drive(vm, { log }) {
 				car.speed = clamp(car.speed + a * dt, -25, 0);
 				if (car.speed === 0 && input.gas && !input.brake) car.rev = false;
 			} else {
-				let a = pedal.gas * 13 * (1 - car.speed / 205) - pedal.brake * 32 - 0.5 - 0.00016 * car.speed ** 2;
+				let a = pedal.gas * 17 * (1 - car.speed / 205) - pedal.brake * 32 - 0.5 - 0.00016 * car.speed ** 2;
 				if (offRoad && car.speed > 25) a -= (car.speed - 25) * 0.9;   // grass and kerbs slow a car down
 				car.speed = clamp(car.speed + a * dt, 0, 200);
 			}
@@ -487,15 +551,15 @@ export function drive(vm, { log }) {
 				if (mapReady && (far || (routed && route.pts.at(-1).d - route.s < 150))) refreshRoads();
 				if (mode === "auto" && roads && route.pts.length < 2) seed();
 				offRoad = mode === "manual" && !!roads && !roads.nearest(car.x, car.y, 13);
-				tip(car.fuelling ? (Math.abs(car.speed) < 1 ? "Refuelling…" : "Stopping to refuel") : car.fuel <= 0 ? "Out of fuel. Press Refuel."
-					: mode !== "manual" ? "" : car.rev ? "Reverse" : offRoad ? "Off the road. Press R to go back to it." : "");
+				if (!overview) tip(car.fuelling ? (Math.abs(car.speed) < 1 ? "Refuelling…" : "Stopping to refuel") : car.fuel <= 0 ? "Out of fuel. Press Refuel."
+					: mode === "auto" ? (route.arrived ? "You have arrived." : "") : car.rev ? "Reverse" : offRoad ? "Off the road. Press R to go back to it." : "");
 				if (Math.hypot(car.x - navAt.x, car.y - navAt.y) > 150) syncNav();
 				if (climate) showClimate();
 			}
 			if (routed && now - lineAt > 600) { lineAt = now; routeLine(true); }
 			// the map follows every frame on a fast machine; where frames are slow, a few times a second
 			slow += ((dt > 0.05 ? 1 : 0) - slow) * 0.05;
-			if (map && !$("drive").hidden && (slow < 0.5 || now - mapAt > 250)) { mapAt = now; map.jumpTo(camera()); }
+			if (map && !$("drive").hidden && (slow < 0.5 || now - mapAt > 250)) { mapAt = now; if (overview) carPin?.setLngLat(toLL(car.x, car.y)); else map.jumpTo(camera()); }
 		} else {
 			car.inside += (car.outside - car.inside) * dt / 300;   // parked, engine off: the cabin drifts back to the outside
 			car.warm += (0 - car.warm) * dt / 300;

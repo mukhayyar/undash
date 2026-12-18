@@ -45,7 +45,7 @@ function soundRow(audio) {
 }
 
 export function panel(vm, ctx) {
-	const { config, images, demo, audio, gpu, relayUrl, cpus, log } = ctx;
+	const { config, images, demo, disk, audio, gpu, relayUrl, cpus, log } = ctx;
 	const sh = async (script, timeout = 20000) => { const r = await vm.exec("sh", ["-c", script], { user: "root", timeout }); return (r.stdout + r.stderr).trim(); };
 
 	// Internet
@@ -141,7 +141,9 @@ export function panel(vm, ctx) {
 	// System
 	const names = Object.keys(images);
 	let mem = "";
-	const sysRow = () => row("sys", { state: demo ? demo[0].toUpperCase() + demo.slice(1) : "Running", text: `${cpus} CPU${cpus > 1 ? "s" : ""}${mem}. Nothing is saved: a restart begins from the same image.` });
+	const sysRow = () => row("sys", { state: demo ? demo[0].toUpperCase() + demo.slice(1) : "Running", text: `${cpus} CPU${cpus > 1 ? "s" : ""}${mem}. ${!disk?.gib ? "AGL's changes stay in memory (about 1 GB of room). Nothing is saved: a restart begins from the same image."
+		: disk.keep ? `AGL has a ${disk.gib} GB disk for its changes, kept in this browser between visits (remove keep=1 from the address to start clean).`
+		: `AGL has a ${disk.gib} GB disk for its changes (room to install apps). Nothing is saved: a restart begins from the same image.`}` });
 	sysRow();
 	action("sys", "Restart AGL", () => location.reload());
 	const other = names.find((n) => n !== demo);

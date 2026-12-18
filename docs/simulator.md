@@ -9,7 +9,7 @@ how a value gets from a car's CAN bus to an app on the screen.
 
 | | |
 | --- | --- |
-| **Auto drive** | the car follows the streets of the map by itself: it keeps a speed that suits the road, slows for bends, indicates before it turns, and stops at some junctions |
+| **Auto drive** | the car follows the streets of the map by itself: it keeps a speed that suits the road, slows for bends and indicates before it turns. **Choose a destination** shows the map from above: click a place and the car takes the quickest way there along the roads; in the driving view a click on the map does the same |
 | **Drive it yourself** | arrow keys or W A S D (on a touch screen: the buttons on the map). Hold brake at a standstill to reverse. Q and E indicate, H is the hazard lights, R puts the car back on the nearest road |
 | **Parked** | engine off; nothing is sent to AGL |
 | **Start in** | Jakarta, Tokyo, Berlin, San Francisco, London or Yokohama. The car starts on the nearest road |

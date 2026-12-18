@@ -72,6 +72,7 @@ export function buildRoads(features, toXY, keep = () => true) {
 	}
 
 	/** The nearest point on a road within `radius` metres: { a, b, t, x, y, d } or null. */
+	// (a function declaration: the stitching below uses it)
 	function nearest(x, y, radius, skip) {
 		let best = null;
 		const r = Math.ceil(radius / GRID), cx = Math.floor(x / GRID), cy = Math.floor(y / GRID);
@@ -113,5 +114,48 @@ export function buildRoads(features, toXY, keep = () => true) {
 		}
 		return all;   // a dead end: turn round
 	}
-	return { nodes, nodeAt: (x, y) => nodeAt(x, y, false), nearest, ways, size: nodes.length };
+	// Join the pieces tiles cut apart: a piece that ends within 2.5 m of another road, without being
+	// connected to it, continues on that road.
+	for (let id = 0, n = nodes.length; id < n; id++) {
+		const node = nodes[id];
+		if (node.out.length !== 1) continue;
+		const over = nearest(node.x, node.y, 2.5, (a, b) => a === id || b === id);
+		if (!over) continue;
+		const e = nodes[over.a].out.find((o) => o.to === over.b), back = nodes[over.b].out.find((o) => o.to === over.a);
+		if (over.a !== id) link(id, over.a, e.speed, back.ok, e.ok);
+		if (over.b !== id) link(id, over.b, e.speed, e.ok, back.ok);
+	}
+
+	/**
+	 * The quickest way from node `from` to node `to` (A*, by driving time): node ids, or null.
+	 * One-way streets are kept to; `anyWay` ignores them.
+	 */
+	function path(from, to, anyWay = false) {
+		const T = nodes[to], cost = new Map([[from, 0]]), prev = new Map(), heap = [[0, from]];
+		const h = (id) => Math.hypot(nodes[id].x - T.x, nodes[id].y - T.y) / 25;   // seconds at 90 km/h: never too much
+		const push = (item) => { let i = heap.push(item) - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+		const pop = () => {
+			const top = heap[0], end = heap.pop();
+			if (heap.length) {
+				heap[0] = end;
+				for (let i = 0; ;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; }
+			}
+			return top;
+		};
+		const done = new Set();
+		while (heap.length) {
+			const [, id] = pop();
+			if (id === to) { const out = [to]; for (let k = to; k !== from;) { k = prev.get(k); out.push(k); } return out.reverse(); }
+			if (done.has(id)) continue;
+			done.add(id);
+			const c = cost.get(id);
+			for (const e of nodes[id].out) {
+				if (!e.ok && !anyWay) continue;
+				const nc = c + e.len / (e.speed / 3.6) + 0.5;   // half a second for every node: fewer needless turns
+				if (nc < (cost.get(e.to) ?? Infinity)) { cost.set(e.to, nc); prev.set(e.to, id); push([nc + h(e.to), e.to]); }
+			}
+		}
+		return anyWay ? null : path(from, to, true);
+	}
+	return { nodes, nodeAt: (x, y) => nodeAt(x, y, false), nearest, ways, path, size: nodes.length };
 }
