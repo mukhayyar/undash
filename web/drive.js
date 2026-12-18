@@ -82,7 +82,7 @@ export function drive(vm, { log, demo }) {
 		return li;
 	}));
 	showPath();
-	for (const r of document.querySelectorAll("#drive-via input")) r.onchange = () => { if (r.checked) { via = r.value; showPath(); } };
+	for (const r of document.querySelectorAll("#drive-via input")) r.onchange = () => { if (r.checked) { via = r.value; showPath(); stopFeed(); } };   // the next drive starts the feed on the new path
 	// CAN needs a kernel that has it: say why the choice is off when it does not.
 	sh("ip link add undash-probe type vcan 2>/dev/null && { ip link del undash-probe; echo yes; }").then((out) => {
 		if (out.includes("yes")) return;
@@ -386,14 +386,19 @@ export function drive(vm, { log, demo }) {
 			note(`No map (${e?.message ?? e}); the car still drives and AGL still follows.`, "bad");
 		}
 	}
-	$("btn-drive").addEventListener("click", () => { showMap().then(() => map?.resize()); });
+	$("btn-drive").addEventListener("click", () => {
+		showMap().then(() => map?.resize());
+		// start the feed now, so that it is ready when the car first moves
+		if (!feed && !feedP) feedP = startFeed().catch(() => {}).finally(() => { feedP = null; });
+	});
 
 	// ---- the feed into AGL
 	async function startFeed() {
 		const src = await (await fetch("/guest/drive.py")).text();
 		const pre = await sh(`mkdir -p ${DIR} && cat > ${DIR}/drive.py && systemctl is-active kuksa-databroker`, { input: src });
 		if (!/^active/m.test(pre)) throw new Error("AGL's signal broker (kuksa-databroker) is not running yet; try again in a moment");
-		const proc = await vm.spawn("python3", ["-u", `${DIR}/drive.py`, "--via", via], { pty: false, user: "root" });
+		// ahead of whatever else AGL is doing (an install, an app starting): the car's values are small and must be on time
+		const proc = await vm.spawn("nice", ["-n", "-10", "python3", "-u", `${DIR}/drive.py`, "--via", via], { pty: false, user: "root" });
 		const f = { proc, writer: proc.stdin.getWriter(), ready: false, via, dead: false, pending: false };
 		proc.stderr.cancel?.().catch(() => {});
 		(async () => {   // its status lines
@@ -430,7 +435,7 @@ export function drive(vm, { log, demo }) {
 	}
 	setInterval(() => {   // four lines a second; never queue behind a slow guest
 		const f = feed;
-		if (!f || f.dead || f.pending || mode === "park") return;
+		if (!f || f.dead || f.pending) return;   // parked too: the feed stays up (starting Python again takes seconds), only changes are sent on
 		f.pending = true;
 		const line = { speed: Math.round(car.speed), rpm: Math.round(car.rpm), gear: car.gear, left: car.left, right: car.right, hazard: car.hazard,
 			fuel: Math.round(car.fuel), range: Math.round(car.range), lat: car.lat, lon: car.lon, heading: Math.round(car.heading),
@@ -460,7 +465,7 @@ export function drive(vm, { log, demo }) {
 		if (feed || feedP) return note(how, "ok");
 		note(`${how} Telling AGL starts in a few seconds…`);
 		feedP = startFeed().then(() => { if (mode !== "park") note(how, "ok"); }, (e) => { if (mode !== "park") note(`${how} AGL is not being told (${e?.message ?? e}).`, "bad"); })
-			.finally(() => { feedP = null; if (mode === "park") stopFeed(); });
+			.finally(() => { feedP = null; });
 	}
 	function setMode(next) {
 		if (next === mode) return;
@@ -471,8 +476,7 @@ export function drive(vm, { log, demo }) {
 			Object.assign(pedal, { gas: 0, brake: 0, steer: 0 });
 			if (!route.goal) routeLine(false);
 			tip("");
-			stopFeed();
-			note("Parked, engine off. Nothing is sent to AGL.");
+			note("Parked, engine off.");
 		} else {
 			Object.assign(car, { left: false, right: false, hazard: false, rev: false });
 			Object.assign(input, { gas: 0, brake: 0, steer: 0 });

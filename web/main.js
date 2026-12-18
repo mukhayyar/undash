@@ -268,7 +268,13 @@ systemctl is-active -q undash-mem.service 2>/dev/null || systemd-run --quiet --u
 				const said = (r.stdout + r.stderr).trim();
 				if (/applied \(/.test(said)) console.log(`[undash] ${said.replace(/\n/g, "; ")}`);
 			} catch (e) { console.warn("[undash] compositor fix:", e.message); }
-			const flat = `command -v flatpak >/dev/null && flatpak override --system --env=GDK_GL=gles 2>/dev/null`;
+			// Installs wait for the car: the image's first-boot runtime download unpacks gigabytes and kept
+			// both CPUs busy for minutes (load 8), so that the dashboard got each value seconds late. It
+			// and any other Flatpak install now run at the lowest priority; they take what is left over.
+			const flat = `command -v flatpak >/dev/null && flatpak override --system --env=GDK_GL=gles 2>/dev/null
+for u in flatpak-repos-setup flatpak-system-helper; do systemctl cat $u.service >/dev/null 2>&1 || continue; mkdir -p /run/systemd/system/$u.service.d; printf '[Service]\\nNice=19\\nCPUSchedulingPolicy=idle\\nIOSchedulingClass=idle\\n' > /run/systemd/system/$u.service.d/undash-low.conf; done
+systemctl daemon-reload 2>/dev/null
+for p in $(pgrep -f 'setup-flatpak-repos|flatpak-system-helper|^flatpak |ostree'); do renice -n 19 -p $p >/dev/null 2>&1; chrt -i -p 0 $p 2>/dev/null; done; true`;
 			await vm.exec("sh", ["-c", `${keys}\n${osk}\n${mem}\n${flat}\n${script}`], { user: "root", timeout: 30000 });
 			watchInstalls(vm);
 			return;
