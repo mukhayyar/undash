@@ -11,6 +11,12 @@ services:
     cpus: 1.0
     mem_limit: 256m
     memswap_limit: 256m
+    pids_limit: 128
+    # The server needs nothing from the system: no capabilities, no way to gain any, nothing to write.
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     environment:
       AGL_IMAGE_URL: ${AGL_IMAGE_URL:?set AGL_IMAGE_URL to the image URL}
       AGL_IMAGES: ${AGL_IMAGES:-}   # optional: name=URL,name=URL for the page's switch
@@ -25,6 +31,9 @@ services:
       UNDASH_NET: ${UNDASH_NET:-0}
       UNDASH_ORIGINS: https://${UNDASH_HOST}
       UNDASH_NET_PORTS: ${UNDASH_NET_PORTS:-53,80,443,123,8080,8443}
+      # This server's own public addresses, comma separated: the relay will not connect to them, so
+      # a visitor cannot reach the other sites on this machine "from the inside".
+      UNDASH_NET_DENY: ${UNDASH_NET_DENY:-}
     labels:
       - traefik.enable=true
       - traefik.http.routers.undash-http.entrypoints=http

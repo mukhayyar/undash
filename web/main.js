@@ -36,6 +36,51 @@ function consoleWrite(bytes) {
 	bootProgress(s);
 }
 
+// Flatpak at work, said in plain words. An install is quiet for minutes (an app is small, the runtime
+// it needs is hundreds of MB), and AGL's store shows little: the console and the status line say that
+// something is being downloaded, how much is written, and when it is done.
+async function watchInstalls(vm) {
+	const probe = `[ -d /var/lib/flatpak ] && command -v flatpak >/dev/null || { echo none; exit 0; }
+u=$(systemctl is-active flatpak-repos-setup.service 2>/dev/null)
+p=$(pgrep -x flatpak >/dev/null && echo 1 || echo 0)
+k=$(df -k /var/lib/flatpak | awk 'NR==2 {print $3}')
+n=$(ls /var/lib/flatpak/app /var/lib/flatpak/runtime 2>/dev/null | grep -c -v -e '^$' -e ':$')
+w=$(ps -eo args | grep -o 'flatpak install.*' | grep -v grep | head -1 | tr -s ' ' | cut -c1-120)
+echo "$u|$p|$k|$n|$w"`;
+	const say = (text) => consoleWrite(new TextEncoder().encode(`\n[undash] ${text}\n`));
+	const list = async () => (await vm.exec("sh", ["-c", "ls /var/lib/flatpak/app /var/lib/flatpak/runtime 2>/dev/null | grep -v -e '^$' -e ':$' | sort"], { user: "root", timeout: 20000 })).stdout.split("\n").filter(Boolean);
+	let busy = false, used = null, startUsed = 0, quiet = 0, saidAt = 0, before = [];
+	for (;;) {
+		await new Promise((r) => setTimeout(r, busy ? 5000 : 8000));
+		let out;
+		try { out = (await vm.exec("sh", ["-c", probe], { user: "root", timeout: 20000 })).stdout.trim(); } catch { continue; }
+		if (out === "none") return;
+		const [unit, proc, kb, , what] = out.split("|");
+		const now = Number(kb) || 0, grew = used !== null && now - used > 512;
+		const firstBoot = unit === "activating", active = firstBoot || proc === "1" || grew;
+		used = now;
+		if (active && !busy) {
+			busy = true; startUsed = now - (grew ? 512 : 0); quiet = 0; saidAt = 0;
+			try { before = await list(); } catch { before = []; }
+			say(firstBoot ? "Flatpak: this image is downloading its shared runtimes from Flathub (first start; several minutes). AGL is usable meanwhile."
+				: `Flatpak: an install is running${what ? ` (${what})` : ""}. An app is small, but the runtime it needs can be 250 MB or more: the first install takes minutes.`);
+		}
+		if (!busy) continue;
+		quiet = active ? 0 : quiet + 1;
+		const mb = Math.max(0, Math.round((now - startUsed) / 1024));
+		if (quiet < 3) {
+			status(`AGL is running. Flatpak is ${firstBoot ? "installing the image's runtimes" : "downloading and installing"}: ${mb} MB written…`, "ok");
+			if (performance.now() - saidAt > 30000) { saidAt = performance.now(); if (mb > 0) say(`Flatpak: still working, ${mb} MB written so far.`); }
+			continue;
+		}
+		busy = false;
+		let added = [];
+		try { const after = await list(); added = after.filter((a) => !before.includes(a)); } catch {}
+		say(`Flatpak: finished (${mb} MB written).${added.length ? ` New: ${added.join(", ")}.` : " Nothing new was installed: if you expected an app, the install failed or was cancelled."}`);
+		status("AGL is running.", "ok");
+	}
+}
+
 // The boot overlay: systemd's latest status line, until the graphical session is up. (The image's
 // own boot splash is off: it is a fixed-size picture that does not fit this display.)
 const bootEl = $("boot");
@@ -211,7 +256,12 @@ mkdir -p ${term} && printf '[Service]\\nPrivateNetwork=false\\n' > ${term}/zz-un
 			// stays black. Keep more memory free, and when large blocks run out, give the file cache back.
 			const mem = `sysctl -qw vm.min_free_kbytes=131072 2>/dev/null
 systemctl is-active -q undash-mem.service 2>/dev/null || systemd-run --quiet --unit undash-mem --description "undash: keep large memory blocks free" sh -c 'while sleep 10; do set -- $(grep Normal /proc/buddyinfo); shift 4; [ $(( \${8:-0} + \${9:-0} + \${10:-0} + \${11:-0} )) -lt 12 ] && { sync; echo 1 > /proc/sys/vm/drop_caches; }; done' 2>/dev/null`;
-			await vm.exec("sh", ["-c", `${keys}\n${osk}\n${mem}\n${script}`], { user: "root", timeout: 30000 });
+			// Flatpak apps drawn with GTK and OpenGL (every Flutter app: Curo, jrpn15) ask for desktop OpenGL,
+			// which the graphics path here does not offer (it is OpenGL ES on WebGL): "Unable to create a GL
+			// context", and the window stays black. Asking GTK for OpenGL ES makes them draw.
+			const flat = `command -v flatpak >/dev/null && flatpak override --system --env=GDK_GL=gles 2>/dev/null`;
+			await vm.exec("sh", ["-c", `${keys}\n${osk}\n${mem}\n${flat}\n${script}`], { user: "root", timeout: 30000 });
+			watchInstalls(vm);
 			return;
 		}
 		catch { await new Promise((r) => setTimeout(r, 3000)); }

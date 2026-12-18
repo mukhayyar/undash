@@ -57,7 +57,11 @@ function locate(path) {
 }
 
 const server = createServer((req, res) => {
-	const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+	let path;
+	try { path = decodeURIComponent(new URL(req.url, "http://x").pathname); }
+	catch { res.writeHead(400, { "Content-Type": "text/plain" }).end("bad request"); return; }   // a malformed %-escape must not end the server
+	if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, { Allow: "GET, HEAD", "Content-Type": "text/plain" }).end("method not allowed"); return; }
+	if (path.includes("\0")) { res.writeHead(400, { "Content-Type": "text/plain" }).end("bad request"); return; }
 	const file = locate(path);
 	let st;
 	try { st = file && statSync(file); } catch {}
@@ -66,6 +70,8 @@ const server = createServer((req, res) => {
 		"Cross-Origin-Embedder-Policy": "require-corp",
 		"Cross-Origin-Resource-Policy": "same-origin",
 		"Accept-Ranges": "bytes",
+		"X-Content-Type-Options": "nosniff",
+		"Referrer-Policy": "no-referrer",
 		"Cache-Control": "no-cache",
 	};
 	if (path === "/config.js") {
@@ -103,6 +109,9 @@ const server = createServer((req, res) => {
 	if (req.method === "HEAD") { res.end(); return; }
 	createReadStream(file, { start, end }).pipe(res);
 });
+// Slow or stuck clients must not hold the server's sockets.
+server.headersTimeout = 15000; server.requestTimeout = 120000; server.maxHeadersCount = 64;
+process.on("uncaughtException", (e) => console.error("undash: error", e?.stack ?? e));   // one bad request or socket does not end the site
 server.on("upgrade", (req, socket, head) => {
 	if (relay && new URL(req.url, "http://x").pathname === "/wisp/") relay.upgrade(req, socket, head);
 	else socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");

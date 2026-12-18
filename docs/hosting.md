@@ -159,3 +159,30 @@ For a link that shows something specific: `?init=shell` boots to a shell in seco
   the guest runs in the visitor's own browser tab and has no network, and not fine for an image you
   also flash to hardware.
 - **Size.** Visitors download a few hundred MiB on first use. Say so on the page that links to it.
+
+## What a visitor can and cannot reach
+
+AGL runs in the visitor's browser: its Linux, its root shell and its files are on their machine,
+not on your server. Being root in that AGL gives nothing on the host. Your server does two things
+only: it hands out static files, and (with `--net`) it relays the guest's internet traffic. The
+relay is the part to keep tight, because it connects out from your server's address:
+
+- **Where it may connect.** Public addresses only, on web and DNS ports (`UNDASH_NET_PORTS`). The
+  name is resolved first and the resulting address is checked, so a public name that points at
+  `127.0.0.1` or at a Docker network is refused too. The same check runs a second time at the
+  socket itself, so a mistake in the first one still opens nothing.
+- **Your own address.** Put the server's public addresses in `UNDASH_NET_DENY`
+  (`UNDASH_NET_DENY=203.0.113.7`): otherwise a visitor could reach the other sites on the machine
+  from the inside, where a proxy may trust the source.
+- **Who may use it.** Pages of your site (`UNDASH_ORIGINS`). A program that is not a browser can
+  forge that header, so the limits above never depend on it; what such a program gets is a slow
+  proxy to public web sites, capped at 3 connections per address, 40 in all and 2 GiB each
+  (`UNDASH_NET_PER_CLIENT`, `UNDASH_NET_CLIENTS`, `UNDASH_NET_MIB`). Lower them, or leave the relay
+  off (`UNDASH_NET=0`), if that traffic from your address worries you.
+- **The container.** It runs as an unprivileged user with no capabilities, a read-only file
+  system, and CPU, memory and process limits (see `docker-compose.yml`).
+
+Checked on 2026-12-18 against the live site with a hand-written client: loopback, Docker and VPN
+addresses, the cloud metadata address, decimal and hexadecimal spellings of `127.0.0.1`, IPv6
+forms, public names that resolve to private addresses, and ports 22 and 25 were all refused; path
+traversal and malformed requests to the file server returned 400 or 404.

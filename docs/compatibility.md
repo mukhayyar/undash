@@ -20,6 +20,14 @@ an error. In a private (incognito) window, where browsers keep such storage in m
 run failed with write errors at about 1.4 GB: use a normal window for installs. The image's second
 store, PensHub (`repo.agl-store.cyou`), did not resolve in DNS on 2026-12-18, so its tab stays empty.
 
+**Flatpak apps.** Tested from Flathub on that image: FlipClock (GTK) and Curo Calculator (Flutter)
+open and draw. Flutter and other GTK apps that use OpenGL need `GDK_GL=gles`, which the page sets
+for all Flatpak apps at boot (`flatpak override --system --env=GDK_GL=gles`): without it they fail
+with "Unable to create a GL context" and show a black window, because the graphics path offers
+OpenGL ES, not desktop OpenGL. An app is small but its runtime is not (freedesktop 25.08: 253 MB
+to download, 727 MB installed), so the first install takes minutes; the console and the status
+line say what Flatpak is doing meanwhile.
+
 | | Status | Notes |
 | --- | --- | --- |
 | Boot to a shell (`?init=shell`, `check --shell`) | works | 1 to 7 s |

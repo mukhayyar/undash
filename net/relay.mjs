@@ -10,6 +10,8 @@
 //   - a few connections per client address, a cap on streams, and a byte budget per connection.
 import { Resolver } from "node:dns/promises";
 import { spawn } from "node:child_process";
+import net from "node:net";
+import dgram from "node:dgram";
 
 const num = (v, d) => (Number.isFinite(Number(v)) && v !== undefined && v !== "" ? Number(v) : d);
 
@@ -50,6 +52,38 @@ export async function createRelay(env = process.env, log = console.log) {
 		parse_real_ip: false,
 		wisp_motd: null,
 	});
+	// A second lock under the library's own filter, at the socket itself: this process opens outgoing
+	// connections only for the relay, so every one of them must go to a public address that is not on
+	// the deny list (UNDASH_NET_DENY: this server's own public addresses, so that the relay cannot
+	// reach the sites on it from the inside). A bug in the filter above then still opens nothing.
+	const deny = new Set((env.UNDASH_NET_DENY ?? "").split(",").map((a) => a.trim()).filter(Boolean));
+	const allowed = (host) => {
+		host = String(host ?? "").replace(/^::ffff:/i, "");
+		if (net.isIPv4(host)) return publicIPv4(host) && !deny.has(host);
+		if (net.isIPv6(host)) return /^[23][0-9a-f]{3}:/i.test(host) && !/^2002:|^2001:0?:|^2001:db8:/i.test(host) && !deny.has(host);   // global unicast only
+		return false;   // a name: the relay always connects by address
+	};
+	if (!net.Socket.prototype.connect.undash) {
+		const tcp = net.Socket.prototype.connect;
+		net.Socket.prototype.connect = function (...args) {
+			const o = Array.isArray(args[0]) ? args[0][0] : args[0];
+			const host = typeof o === "object" && o !== null ? (o.path ? null : o.host ?? "localhost") : typeof o === "number" || /^\d+$/.test(String(o)) ? (typeof args[1] === "string" ? args[1] : "localhost") : null;
+			if (!allowed(host)) { log(`relay: socket to ${host ?? "a local path"} denied`); process.nextTick(() => this.destroy(new Error("destination not allowed"))); return this; }
+			return tcp.apply(this, args);
+		};
+		net.Socket.prototype.connect.undash = true;
+		const udp = dgram.Socket.prototype.connect, send = dgram.Socket.prototype.send;
+		dgram.Socket.prototype.connect = function (port, address, cb) {
+			if (typeof address !== "string" || !allowed(address)) throw new Error("destination not allowed");
+			return udp.call(this, port, address, cb);
+		};
+		dgram.Socket.prototype.send = function (...args) {
+			// send(msg, port, address) or send(msg, offset, length, port, address): an address here must pass too
+			const address = typeof args[2] === "string" ? args[2] : typeof args[4] === "string" ? args[4] : null;
+			if (address !== null && !allowed(address)) throw new Error("destination not allowed");
+			return send.apply(this, args);
+		};
+	}
 	const origins = new Set((env.UNDASH_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean));
 	const maxPerClient = num(env.UNDASH_NET_PER_CLIENT, 3), maxTotal = num(env.UNDASH_NET_CLIENTS, 40);
 	const budget = num(env.UNDASH_NET_MIB, 2048) * 2 ** 20;   // bytes per connection, both directions
