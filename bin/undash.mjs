@@ -11,6 +11,8 @@ import { closeSync, cpSync, createWriteStream, existsSync, mkdirSync, openSync, 
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
+import { readFileSync } from "node:fs";
+import { patchSdk, patchedFiles } from "../lib/sdk-patch.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const [cmd, ...rest] = process.argv.slice(2);
@@ -18,6 +20,7 @@ const flags = {}, args = [];
 for (let i = 0; i < rest.length; i++) {
 	const a = rest[i];
 	if (a === "--shell") flags.shell = true;
+	else if (a === "--net") flags.net = true;
 	else if (a === "-o") flags.out = rest[++i];
 	else if (a.startsWith("--")) flags[a.slice(2)] = rest[++i];
 	else args.push(a);
@@ -37,9 +40,10 @@ const usage = () => {
   undash check IMAGE [--timeout 300] [--screenshot OUT.png] [--shell]
       Boot it headless in Node, wait for systemd, list failed units. Exit 0 when the system is
       "running", 1 when "degraded" or it did not come up. --shell: no systemd, only a shell.
-  undash serve IMAGE [--port 8080] [--host 127.0.0.1]
-      Serve the page with this image at http://HOST:PORT/.
-  undash export DIR --image-url URL
+  undash serve IMAGE [--port 8080] [--host 127.0.0.1] [--net]
+      Serve the page with this image at http://HOST:PORT/. --net gives the guest internet
+      access through a relay in this server (public addresses, web and DNS ports only).
+  undash export DIR --image-url URL [--images NAME=URL,NAME=URL] [--relay wss://HOST/wisp/]
       Write the page as static files for any web host; the image stays at URL (see docs/hosting.md).`);
 };
 
@@ -179,6 +183,7 @@ function serve() {
 	const argv = [join(root, "serve.mjs"), "--image", image];
 	if (flags.port) argv.push("--port", flags.port);
 	if (flags.host) argv.push("--host", flags.host);
+	if (rest.includes("--net")) argv.push("--net");
 	run(process.execPath, argv);
 }
 
@@ -191,7 +196,14 @@ function exportSite() {
 	mkdirSync(dir, { recursive: true });
 	cpSync(join(root, "web"), dir, { recursive: true });
 	cpSync(sdk, join(dir, "sdk"), { recursive: true });
-	writeFileSync(join(dir, "config.js"), `export default ${JSON.stringify({ image: url })};\n`);
+	// --images qt=URL,flutter=URL adds the page's switch between several images.
+	const images = Object.fromEntries((flags.images ?? "").split(",").filter(Boolean).map((e) => [e.slice(0, e.indexOf("=")), e.slice(e.indexOf("=") + 1)]));
+	// --relay wss://host/wisp/ : an internet relay for the guest (a server running "serve.mjs --net").
+	writeFileSync(join(dir, "config.js"), `export default ${JSON.stringify({ image: url, images, net: flags.relay ?? null })};\n`);
+	for (const rel of patchedFiles) {   // the SDK with undash's ping hook (lib/sdk-patch.mjs)
+		const text = patchSdk(rel, readFileSync(join(sdk, rel), "utf8"));
+		if (text !== null) writeFileSync(join(dir, "sdk", rel), text);
+	}
 	// Read by Cloudflare Pages and Netlify; on other hosts set these two headers yourself.
 	writeFileSync(join(dir, "_headers"), "/*\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n");
 	console.log(`undash: wrote ${dir} (page, SDK, config.js for ${url}, _headers)`);

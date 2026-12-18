@@ -26,10 +26,26 @@ AGL compositor, the Qt homescreen, PipeWire, the KUKSA databroker. Nothing is st
 undash is an independent project, not affiliated with or endorsed by the Linux Foundation or the
 Automotive Grade Linux project. "Automotive Grade Linux" and "AGL" are their marks.
 
+## Where is everything?
+
+This repository is small on purpose; the two big parts are not in it.
+
+| Part | What it is | Where it lives | Size |
+| --- | --- | --- | --- |
+| Linux kernel and arm64 emulator | Linux 7.3 compiled to WebAssembly, by the unkernel project | the `unkernel` npm package (`npm install` fetches it) | 18 MB |
+| AGL | the real root file system: systemd, the compositor, the Qt apps | one image file, on object storage or your disk | 1.1 GB |
+| undash | the page, the image converter, the `undash` tool, these docs | this repository | 2 MB |
+
+When the page opens, the kernel starts inside the tab, mounts the image over HTTP (reading only the
+blocks it needs), and runs AGL's own `systemd`. AGL's programs are unmodified arm64 binaries;
+unkernel translates them to WebAssembly as they run. [How it works](docs/how-it-works.md) has the
+details, including every file undash adds to an image and why.
+
 ## Documentation
 
 | | |
 | --- | --- |
+| [Run it on your own machine](docs/localhost.md) | the tutorial: from `git clone` to AGL on `localhost` in five minutes |
 | [Run your own AGL image](docs/your-image.md) | which images work, building one, `prepare` / `check` / `serve`, troubleshooting |
 | [Put it on a website](docs/hosting.md) | what the host must provide, Cloudflare R2, Docker, embedding |
 | [How it works](docs/how-it-works.md) | what undash changes in an image and why, the page, the boot |

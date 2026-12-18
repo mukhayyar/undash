@@ -11,7 +11,7 @@ browser tab
 
 unkernel provides the kernel and runs unmodified arm64 programs on it. AGL provides everything
 else. undash is the small layer in between: a few files added to the image so that AGL's own boot
-works on that kernel, a page, and tools.
+works on that kernel, a page with its controls, an internet relay, and tools.
 
 ## What `prepare` changes in an image
 
@@ -29,7 +29,9 @@ needs no root and no mount. Every change is a file added; no AGL file is edited 
 | `agl-compositor.service.d/10-unkernel.conf` | the stock unit waits for `/dev/tty0`, switches to VT 7 and takes `tty7`. This kernel has no virtual terminals; the drop-in clears those lines |
 | `seatd.service.d/10-unkernel.conf` | `SEATD_VTBOUND=0`: without it seatd refuses to hand the DRM device to a client that is not on the active VT |
 | `/etc/xdg/weston/weston.ini` (replaced) | one output, `Virtual-1`, not rotated; the page's display is 1080x1920 portrait already |
-| masked units | `serial-getty@hvc0`, `serial-getty@ttyAMA0`, `getty@tty1` (devices that never appear); `auditd`, `audit-rules` (no audit in the kernel); `kuksa-can-provider` (no CAN bus: it restarts forever and each try costs seconds of emulated CPU); `systemd-coredump.socket` |
+| `/usr/local/sbin/undash-compositor` | starts `agl-compositor` with the renderer the page asked for: OpenGL on the virtio-gpu with `agl.gpu=1`, else pixman (software). The stock unit hard-codes `--use-pixman` |
+| `/etc/systemd/system.conf.d/10-unkernel.conf` | `QT_QUICK_BACKEND=software` for all services: without a GPU, Qt's OpenGL path is Mesa's software rasteriser, about 540 MB and 15 s of CPU per app here, against 110 MB and 4 s. `agl.qt=gl` on the command line puts OpenGL back (the page does, in GPU mode) |
+| masked units | `serial-getty@hvc0`, `serial-getty@ttyAMA0`, `getty@tty1` (devices that never appear); `auditd`, `audit-rules` (no audit in the kernel); `kuksa-can-provider` (no CAN bus: it restarts forever and each try costs seconds of emulated CPU); `systemd-coredump.socket`; `psplash-start@`, `psplash-systemd` (the boot splash is a fixed-size picture for another screen, cropped on this one; the page shows boot progress instead) |
 
 The root file system is mounted read-only under an overlay kept in memory: a guest can write
 anywhere, and every boot starts from the same image.
@@ -43,15 +45,63 @@ needs binder and more. AGL's demo does not need one: stock unkernel carries syst
 SELinux, audit, IPv6. undroid's approach (a Kconfig fragment and patches against a tagged unkernel
 release, built in a pinned Docker image) is the one to follow when that day comes.
 
+## Graphics: two modes
+
+| | Software (`?gpu=0`, and always in Node) | GPU (the page's default) |
+| --- | --- | --- |
+| Compositor | pixman, on the emulated CPU | its OpenGL renderer, on the guest's virtio-gpu |
+| Qt apps | Qt Quick's software backend | Qt Quick on OpenGL, through Mesa's `virtio_gpu` driver |
+| Flutter apps | Mesa's software rasteriser: a frame takes minutes | OpenGL on the virtio-gpu: usable |
+| Where it is drawn | in the guest | unkernel's virglrenderer (wasm) on the page's WebGL 2, so on the visitor's GPU |
+| What is lost | Qt shader effects: some icons are not drawn | nothing known; WebGL refuses a few calls GLES allows ("the host dropped a call" in the log) |
+| Guest memory in use, homescreen and launcher plus three apps | about 540 MB | about 700 MB |
+
+Nothing in the image is specific to one mode: the page puts `agl.gpu=1 agl.qt=gl` on the kernel
+command line when the browser has WebGL 2, `undash-compositor` and `kw-init` read it at boot.
+Measured with Chromium's software WebGL (this project's test machine has no GPU); a real GPU should
+only be faster, and has not been measured.
+
+## Internet for the guest
+
+Browsers cannot open TCP or UDP sockets, so the guest's network leaves through a relay: a
+[Wisp](https://github.com/MercuryWorkshop/wisp-protocol) server (`net/relay.mjs`, on
+`@mercuryworkshop/wisp-js`) that the page's server runs when started with `--net`. The guest runs
+Linux's own TCP/IP stack with DHCP and DNS; its connections become streams on one WebSocket. TLS
+from the guest stays end to end: the relay sees host names and ports, not HTTPS content.
+
+`ping` works too, which unkernel's own backends do not offer. Its network stack has a hook for
+ICMP echo to addresses beyond the gateway; undash patches the SDK's Wisp backend as it is served
+(`lib/sdk-patch.mjs`, about 200 characters) so that hook asks the server's `/net/ping`, which sends
+one real echo request and reports whether it was answered. The round-trip time `ping` prints
+includes the trip through the browser and the relay.
+
+A relay is a proxy on the server's address, so it is off by default and limited when on: pages of
+the site's own origin only, public addresses only (no private, loopback, link-local, carrier-NAT or
+multicast destinations, by name or by address), ports 53, 80, 443, 123, 8080 and 8443, three
+connections per visitor, and 2 GiB per connection. [Put it on a website](hosting.md) lists the
+settings.
+
 ## The page
 
 `web/main.js` creates the machine with the SDK's `createKernel()`: 2 GiB of guest memory (falling
-back to 1.5 and 1 GiB where the browser refuses), up to four CPUs when the page is cross-origin
-isolated, a 1080x1920 display, the image URL from `/config.js`. Frames come from the guest's
-virtio-gpu scanout and are drawn on a canvas. Pointer events go to the guest's absolute pointer
-(tablet) device as 0..1 coordinates, through the letterbox the canvas is shown in; keys go to the
-keyboard device. `window.undash` holds the machine (`vm`), the console text (`log`) and the state,
-for tests and for the curious.
+back to 1.5 and 1 GiB where the browser refuses) plus compressed swap, up to four CPUs when the page
+is cross-origin isolated, a 1080x1920 display, the image URL from `/config.js`. Frames come from the
+guest's virtio-gpu scanout and are drawn on a canvas. Pointer events go to the guest's absolute
+pointer (tablet) device as 0..1 coordinates, through the letterbox the canvas is shown in, at most
+one position per animation frame; keys go to the keyboard device. `window.undash` holds the machine
+(`vm`), the console text (`log`) and the state, for tests and for the curious.
+
+`web/panel.js` is the **Controls** dialog: what the machine is connected to, and a switch for each.
+
+| Row | What the guest gets | From |
+| --- | --- | --- |
+| Internet | `eth0` with DHCP, DNS, TCP, UDP, ping | the relay above |
+| Sound | an ALSA card (`kwsnd`) that PipeWire finds | Web Audio |
+| Bluetooth | `hci0` for BlueZ, seeing the low-energy devices the visitor picks | Web Bluetooth (Chromium browsers) |
+| USB device | a real device on the guest's USB hub | WebUSB (Chromium browsers) |
+| WiFi | nothing yet: the stock kernel has no wireless support | a kernel variant, planned |
+| Graphics | GPU or software, and which GPU | see above |
+| System | image, CPUs, memory in use, restart | |
 
 ## The boot, in order
 
@@ -59,5 +109,5 @@ for tests and for the curious.
 2. unkernel's initramfs mounts the image and `exec`s `kw-init`.
 3. `kw-init` runs unkernel's setup and `exec`s systemd.
 4. systemd starts AGL's units. Most of the two minutes goes here, emulating arm64.
-5. `seatd` hands the DRM device to `agl-compositor` (software rendering, `--use-pixman`).
+5. `seatd` hands the DRM device to `agl-compositor` (OpenGL on the virtio-gpu in GPU mode, else pixman).
 6. `homescreen` and `launcher` map their surfaces; the canvas shows them.

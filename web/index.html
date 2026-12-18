@@ -13,6 +13,7 @@
 	<h1>undash <span>Automotive Grade Linux in your browser</span></h1>
 	<div id="status" role="status">Starting…</div>
 	<div class="controls">
+		<button id="btn-panel" type="button" aria-haspopup="dialog" hidden>Controls</button>
 		<button id="btn-console" type="button" aria-pressed="true">Console</button>
 		<button id="btn-full" type="button">Fullscreen</button>
 	</div>
@@ -20,7 +21,12 @@
 <main>
 	<section id="screen-wrap" aria-label="AGL display">
 		<canvas id="screen" width="1080" height="1920" tabindex="0"></canvas>
-		<p id="screen-hint">The AGL display appears here once the compositor starts. Click it to send keys and the pointer to AGL.</p>
+		<div id="boot" role="status">
+			<div class="spinner" aria-hidden="true"></div>
+			<p id="boot-title">Starting Linux…</p>
+			<p id="boot-step"></p>
+			<p id="boot-note">A cold start takes about two minutes: everything runs in this tab, nothing on a server.</p>
+		</div>
 	</section>
 	<section id="console-wrap" aria-label="Linux console">
 		<pre id="console" aria-live="off"></pre>
@@ -30,10 +36,22 @@
 		</form>
 	</section>
 </main>
+<dialog id="panel" aria-labelledby="panel-title">
+	<header><h2 id="panel-title">Controls</h2><form method="dialog"><button aria-label="Close">Close</button></form></header>
+	<ul>
+		<li id="row-net"><div class="what"><strong>Internet</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-net" type="button" hidden></button></div></li>
+		<li id="row-sound"><div class="what"><strong>Sound</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-sound" type="button" hidden></button></div></li>
+		<li id="row-bt"><div class="what"><strong>Bluetooth</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-bt" type="button" hidden></button></div></li>
+		<li id="row-usb"><div class="what"><strong>USB device</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-usb" type="button" hidden></button></div></li>
+		<li id="row-wifi"><div class="what"><strong>WiFi</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"></div></li>
+		<li id="row-gfx"><div class="what"><strong>Graphics</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-gfx" type="button" hidden></button></div></li>
+		<li id="row-sys"><div class="what"><strong>System</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-sys" type="button" hidden></button><button id="act-sys2" type="button" hidden></button></div></li>
+	</ul>
+</dialog>
 <footer>
 	Not an official Automotive Grade Linux product. Runs entirely on your device on
 	<a href="https://github.com/pithings/unkernel" rel="noopener">unkernel</a> (Linux compiled to WebAssembly) with the stock
-	<a href="https://www.automotivelinux.org/" rel="noopener">AGL</a> aarch64 demo image. URL options: <code>?init=shell</code>, <code>?mem=3072</code>, <code>?cpus=2</code>, <code>?gl=0</code>.
+	<a href="https://www.automotivelinux.org/" rel="noopener">AGL</a> aarch64 demo image. URL options: <code>?init=shell</code>, <code>?mem=3072</code>, <code>?cpus=2</code>, <code>?gl=0</code>. Source: <a href="https://github.com/mukhayyar/undash" rel="noopener">github.com/mukhayyar/undash</a>.
 </footer>
 <script type="module" src="main.js"></script>
 </body>

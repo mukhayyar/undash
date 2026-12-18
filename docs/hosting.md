@@ -2,7 +2,8 @@
 
 The page is static files (18 MB with the unkernel SDK). The image is one large file that the browser
 reads in pieces as the guest needs them. So a deployment has two parts: **somewhere to put the
-image**, and **somewhere to serve the page**. Nothing runs on a server.
+image**, and **somewhere to serve the page**. AGL itself runs in the visitor's tab; the only thing
+a server can add is the optional internet relay below.
 
 `undash` below stands for `node bin/undash.mjs` in a checkout of this repository.
 
@@ -81,6 +82,10 @@ comes from R2.
 cat > .env <<'END'
 UNDASH_HOST=agl.example.org
 AGL_IMAGE_URL=https://agl-img.example.org/distros/agl-<version>.erofs
+# optional: several images, with a switch on the page (?demo=NAME)
+# AGL_IMAGES=qt=https://agl-img.example.org/distros/agl-qt.erofs,flutter=https://agl-img.example.org/distros/agl-flutter.erofs
+# optional: internet for the guest, see below
+# UNDASH_NET=1
 END
 docker compose up -d --build
 ```
@@ -98,6 +103,37 @@ AGL_IMAGE_URL=https://agl-img.example.org/distros/agl-<version>.erofs HOST=127.0
 
 `serve.mjs` sends the headers itself. Without `AGL_IMAGE_URL` it serves a local image file
 (`--image FILE`) with Range support, which is fine for a LAN demo and too heavy for a public one.
+
+## Internet for the guest (optional)
+
+Off by default. With it, AGL in the visitor's tab gets a network: `ping`, `curl`, DNS.
+
+```sh
+UNDASH_NET=1 UNDASH_ORIGINS=https://agl.example.org AGL_IMAGE_URL=... node serve.mjs    # or: UNDASH_NET=1 in .env for Docker
+```
+
+This runs a relay inside the page's server (`/wisp/`, a WebSocket; `/net/ping`). **It is a proxy on
+your server's address**: whatever a visitor's guest connects to, the destination sees your server.
+The limits it ships with, and the settings that change them:
+
+| Limit | Default | Setting |
+| --- | --- | --- |
+| Who may connect | pages whose `Origin` is listed | `UNDASH_ORIGINS` (comma-separated; Docker sets it to the site) |
+| Destinations | public addresses only: nothing private, loopback, link-local, carrier-NAT (Tailscale) or multicast, by name or address | not configurable |
+| Destination ports | 53, 80, 443, 123, 8080, 8443 | `UNDASH_NET_PORTS` |
+| Connections | 3 per visitor address, 40 in all | `UNDASH_NET_PER_CLIENT`, `UNDASH_NET_CLIENTS` |
+| Streams per connection | 96 | `UNDASH_NET_STREAMS` |
+| Data per connection | 2048 MiB, both directions | `UNDASH_NET_MIB` |
+| Ping | 4 a second per visitor, public IPv4 only | |
+
+`Origin` is sent by browsers and can be forged by other programs, so treat the relay as reachable by
+anyone and keep the port list short. Do not add 25, 465 or 587 (mail). The reverse proxy in front
+must pass WebSocket upgrades (Traefik and nginx with the usual `Upgrade` headers do), and must be on
+a private address or the visitor's address cannot be told from the proxy's.
+
+A static host (`undash export`) cannot run the relay; point the page at one running elsewhere with
+`undash export ... --relay wss://relay.example.org/wisp/`, and list the static site's origin in that
+server's `UNDASH_ORIGINS`. (Not tried: a relay on another host than the page.)
 
 ## Embedding in another page
 

@@ -2,9 +2,10 @@
 // 3D runs on the page's WebGL2, and the scanout drawn into the canvas. Keys and the pointer go to
 // the guest's evdev devices while the canvas has the focus.
 import {
-	BTN_LEFT, BTN_MIDDLE, BTN_RIGHT, checkSupport, createKernel, domCodeToLinux,
+	BTN_LEFT, BTN_MIDDLE, BTN_RIGHT, checkSupport, createKernel, domCodeToLinux, wispBackend,
 } from "/sdk/web.mjs";
 import config from "/config.js";
+import { devices, panel } from "/panel.js";
 
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -12,7 +13,7 @@ const statusEl = $("status"), consoleEl = $("console"), canvas = $("screen"), wr
 const ctx = canvas.getContext("2d");
 const WIDTH = 1080, HEIGHT = 1920;   // the AGL demo homescreen is a portrait 1080p layout
 
-// What tests and the curious read: window.AGL.vm once booted, .log for the console text.
+// What tests and the curious read: window.undash.vm once booted, .log for the console text.
 const AGL = window.undash = { vm: null, log: "", frames: 0, state: "starting", error: null };
 
 function status(text, state) {
@@ -31,7 +32,27 @@ function consoleWrite(bytes) {
 	s = s.replace(/\r\n/g, "\n").replace(/[^\n]*\r(?!\n)/g, "").replace(/.\x08/g, "").replace(/[\x00-\x08\x0b-\x1f]/g, "");
 	AGL.log = (AGL.log + s).slice(-400_000);
 	pendingText += s;
+	bootProgress(s);
 }
+
+// The boot overlay: systemd's latest status line, until the graphical session is up. (The image's
+// own boot splash is off: it is a fixed-size picture that does not fit this display.)
+const bootEl = $("boot");
+let bootDone = false;
+function bootProgress(text) {
+	if (bootDone) return;
+	const steps = text.match(/(?:\[\s*OK\s*\] |Starting )[^\n]{3,70}/g);
+	if (steps) $("boot-step").textContent = steps.at(-1).replace(/^\[\s*OK\s*\] /, "").replace(/\.+$/, "");
+	if (/Welcome to|systemd\[1\]|Starting /.test(text)) $("boot-title").textContent = "Starting Automotive Grade Linux…";
+	if (/Reached target Graphical Interface|Started homescreen|Started .*[Hh]ome ?screen/.test(AGL.log)) bootFinished("AGL is running.");
+}
+function bootFinished(message) {
+	if (bootDone) return;
+	bootDone = true;
+	bootEl.hidden = true;
+	status(message, "ok");
+}
+bootEl.addEventListener("click", () => bootFinished("AGL is running."));   // an image that never says so
 function flushConsole() {
 	if (!pendingText) return;
 	const atEnd = consoleEl.scrollTop + consoleEl.clientHeight >= consoleEl.scrollHeight - 30;
@@ -40,6 +61,21 @@ function flushConsole() {
 	const extra = consoleEl.textContent.length - 200_000;
 	if (extra > 0) consoleEl.textContent = consoleEl.textContent.slice(extra + 20_000);
 	if (atEnd) consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+
+// Several images (config.images, name -> URL): a switch in the header; ?demo=NAME picks one.
+const images = config.images ?? {};
+const demo = q.get("demo") in images ? q.get("demo") : Object.keys(images).find((n) => images[n] === config.image) ?? Object.keys(images)[0];
+if (Object.keys(images).length > 1) {
+	const nav = $("demos");
+	for (const name of Object.keys(images)) {
+		const a = document.createElement("a");
+		const u = new URL(location.href); u.searchParams.set("demo", name);
+		a.href = u.href; a.textContent = name;
+		if (name === demo) a.setAttribute("aria-current", "true");
+		nav.append(a);
+	}
+	nav.hidden = false;
 }
 
 async function boot() {
@@ -51,15 +87,30 @@ async function boot() {
 	const isolated = globalThis.crossOriginIsolated === true;
 	const wantGl = q.get("gl") !== "0";
 	const cpus = isolated ? Math.max(1, Math.min(Number(q.get("cpus")) || Math.min(4, (navigator.hardwareConcurrency || 2) >> 1), 16)) : 1;
-	const mode = q.get("init") === "shell" ? "" : " agl.init=systemd";
+	// GPU drawing (the default where the browser has WebGL 2): AGL's compositor and its OpenGL apps
+	// render through the guest's virtio-gpu on this machine's GPU. ?gpu=0: everything in software.
+	const hasWebGl2 = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
+	const gpu = wantGl && hasWebGl2 && q.get("gpu") !== "0";
+	const gpuMode = gpu ? ` agl.gpu=1${q.get("qt") === "software" ? "" : " agl.qt=gl"}` : "";
+	const dev = devices((m) => console.warn(m));
+	const mode = q.get("init") === "shell" ? "" : ` agl.init=systemd${gpuMode}`;
 	const extra = q.get("append") ? ` ${q.get("append")}` : "";
+	// Internet for the guest, when this site runs a relay (config.net) and ?net=0 does not say no.
+	const useWorker = q.get("worker") !== "0";
+	const relayUrl = config.net && q.get("net") !== "0" ? Object.assign(new URL(config.net, location.href), { protocol: location.protocol === "https:" ? "wss:" : "ws:" }).href : null;
+	const net = !relayUrl ? undefined : useWorker ? { kind: "net", backend: { kind: "wisp", servers: [relayUrl] } } : wispBackend(relayUrl);
+	AGL.net = relayUrl;
 	status("Downloading the kernel and starting Linux…");
 	const vm = await createKernel({
-		distro: q.get("distro") || config.image,
+		distro: q.get("distro") || images[demo] || config.image,
 		cmdline: `console=hvc0 rdinit=/init kw.user=root${mode}${extra}`,
 		memoryMiB: Number(q.get("mem")) || 2048,
 		memoryFallbackMiB: [1536, 1024],
-		worker: q.get("worker") !== "0",
+		// Compressed swap in memory: under pressure the guest slows down instead of killing apps.
+		zram: q.get("zram") !== "0",
+		worker: useWorker,
+		net,
+		...dev.opts,
 		cpus,
 		display: { width: WIDTH, height: HEIGHT, dpi: 96 },
 		gl: wantGl,
@@ -69,7 +120,9 @@ async function boot() {
 	});
 	AGL.vm = vm;
 	vm.onOutput(consoleWrite);
-	status(`Linux is booting AGL (${vm.stats().cpus ?? 1} CPU${(vm.stats().cpus ?? 1) > 1 ? "s" : ""})…`);
+	if (!mode) { $("boot-title").textContent = "Shell mode: the AGL interface is not started."; $("boot-note").textContent = "Use the console. Click here to see the display anyway."; bootEl.querySelector(".spinner").hidden = true; }
+	const up = mode ? null : "The AGL shell is running (no interface in shell mode).";
+	if (up) { bootDone = true; status(up, "ok"); } else status(`Linux is booting AGL (${vm.stats().cpus ?? 1} CPU${(vm.stats().cpus ?? 1) > 1 ? "s" : ""})…`);
 	vm.exited.then(({ kind, code, reason }) => status(`The machine stopped: ${kind}${reason ? `, ${reason}` : ""} (code ${code}). Reload to boot again.`, kind === "halt" && code === 0 ? undefined : "error"));
 
 	// Draw: the virtio-gpu scanout when a GL client owns it, else the plain framebuffer.
@@ -92,12 +145,14 @@ async function boot() {
 		} catch (e) { console.warn("draw", e); }
 		if (drew) {
 			AGL.frames++;
-			if (!wrap.hasAttribute("data-live")) { wrap.setAttribute("data-live", ""); status("AGL is running.", "ok"); }
+			wrap.setAttribute("data-live", "");
 		}
 		requestAnimationFrame(draw);
 	}
 	requestAnimationFrame(draw);
 	wireInput(vm);
+	try { panel(vm, { config, images, demo, audio: dev.audio, gpu, relayUrl, cpus: vm.stats().cpus ?? cpus, log: (m) => console.log(m) }); }
+	catch (e) { console.warn("panel", e); }
 }
 
 function wireInput(vm) {
@@ -113,15 +168,23 @@ function wireInput(vm) {
 	};
 	// Position and buttons both go to the absolute (tablet) device, so a click lands where the pointer is.
 	const buttons = [BTN_LEFT, BTN_MIDDLE, BTN_RIGHT];
-	canvas.addEventListener("pointermove", (e) => vm.evdev.moveTo(...point(e)));
+	// At most one position per animation frame: a mouse reports up to 1000 moves a second, and every
+	// one the guest receives is emulated work that delays the click that follows.
+	let pendingMove = null;
+	const flushMove = () => { if (pendingMove) { vm.evdev.moveTo(...pendingMove); pendingMove = null; } };
+	canvas.addEventListener("pointermove", (e) => {
+		if (!pendingMove) requestAnimationFrame(flushMove);
+		pendingMove = point(e);
+	});
 	canvas.addEventListener("pointerdown", (e) => {
 		canvas.focus();
 		canvas.setPointerCapture(e.pointerId);
+		pendingMove = null;
 		vm.evdev.moveTo(...point(e));
 		if (buttons[e.button] !== undefined) vm.evdev.tabletButton(buttons[e.button], true);
 		e.preventDefault();
 	});
-	canvas.addEventListener("pointerup", (e) => { if (buttons[e.button] !== undefined) vm.evdev.tabletButton(buttons[e.button], false); });
+	canvas.addEventListener("pointerup", (e) => { flushMove(); if (buttons[e.button] !== undefined) vm.evdev.tabletButton(buttons[e.button], false); });
 	canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 	canvas.addEventListener("wheel", (e) => { vm.evdev.tabletWheel(e.deltaY > 0 ? -1 : 1); e.preventDefault(); }, { passive: false });
 	const key = (down) => (e) => {
@@ -153,6 +216,7 @@ $("btn-console").addEventListener("click", (e) => {
 	main.dataset.console = off ? "off" : "on";
 	e.currentTarget.setAttribute("aria-pressed", String(!off));
 });
+$("btn-panel").addEventListener("click", () => $("panel").showModal());
 $("btn-full").addEventListener("click", () => wrap.requestFullscreen?.());
 setInterval(flushConsole, 250);   // while the tab's frames are paused
 

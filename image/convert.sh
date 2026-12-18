@@ -19,7 +19,7 @@ link() { printf 'rm %s\nsymlink %s %s\n' "$1" "$1" "$2" >> "$cmds"; } # link NAM
 : > "$cmds"
 # Only directories that are missing: debugfs leaks an inode when asked to mkdir one that exists,
 # which would make a second run of this script corrupt the image.
-for d in /usr/local /usr/local/sbin /etc/systemd /etc/systemd/system /etc/systemd/system/multi-user.target.wants /etc/systemd/system/agl-compositor.service.d /etc/systemd/system/seatd.service.d; do
+for d in /usr/local /usr/local/sbin /etc/systemd /etc/systemd/system /etc/systemd/system/multi-user.target.wants /etc/systemd/system/agl-compositor.service.d /etc/systemd/system/seatd.service.d /etc/systemd/system.conf.d; do
 	debugfs -R "stat $d" "$img" 2>/dev/null | grep -q 'Type: directory' || printf 'mkdir %s\n' "$d" >> "$cmds"
 done
 put "$tmp/kw-distro" /usr/lib/kw-distro 0100644
@@ -33,10 +33,14 @@ put "$ov/fstab" /etc/fstab 0100644
 put "$ov/agl-compositor-unkernel.conf" /etc/systemd/system/agl-compositor.service.d/10-unkernel.conf 0100644
 put "$ov/weston.ini" /etc/xdg/weston/weston.ini 0100644
 put "$ov/seatd-unkernel.conf" /etc/systemd/system/seatd.service.d/10-unkernel.conf 0100644
+put "$ov/system-unkernel.conf" /etc/systemd/system.conf.d/10-unkernel.conf 0100644
+put "$ov/undash-compositor" /usr/local/sbin/undash-compositor 0100755
 link /etc/systemd/system/multi-user.target.wants/kw-console.service /etc/systemd/system/kw-console.service
 link /etc/systemd/system/multi-user.target.wants/kw-tty.service /etc/systemd/system/kw-tty.service
-# no audit subsystem in the kernel; core dumps of a crash-looping service cost seconds of emulated CPU each
-for u in serial-getty@hvc0.service serial-getty@ttyAMA0.service getty@tty1.service auditd.service audit-rules.service systemd-coredump.socket kuksa-can-provider.service; do
+# No audit subsystem in the kernel; core dumps of a crash-looping service cost seconds of emulated CPU
+# each. psplash draws a fixed-size picture made for another screen, cropped on this one; the page
+# shows its own boot progress instead.
+for u in serial-getty@hvc0.service serial-getty@ttyAMA0.service getty@tty1.service auditd.service audit-rules.service systemd-coredump.socket kuksa-can-provider.service psplash-start@.service psplash-systemd.service; do
 	link /etc/systemd/system/$u /dev/null
 done
 debugfs -w -f "$cmds" "$img" > "$tmp/log" 2>&1 || true

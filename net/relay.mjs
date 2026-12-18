@@ -1,0 +1,101 @@
+// The guest's way to the internet: a Wisp relay (TCP and UDP streams over one WebSocket) and an
+// ICMP echo endpoint, both for the page this server serves and nobody else.
+//
+// A relay is a proxy on your server's address, so everything here is a limit:
+//   - only pages from the allowed origins may connect (browsers send Origin; other clients can
+//     forge it, which is why the limits below do not depend on it);
+//   - no private, loopback, link-local, carrier-NAT or multicast destinations, by name or by
+//     address: the relay cannot reach this machine, its Docker networks or a VPN;
+//   - only the listed destination ports (web and DNS by default; no mail, no SSH);
+//   - a few connections per client address, a cap on streams, and a byte budget per connection.
+import { spawn } from "node:child_process";
+
+const num = (v, d) => (Number.isFinite(Number(v)) && v !== undefined && v !== "" ? Number(v) : d);
+
+/** Public unicast IPv4 only. */
+export function publicIPv4(host) {
+	const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+	if (!m) return false;
+	const [a, b, c] = m.slice(1).map(Number);
+	if (m.slice(1).some((x) => Number(x) > 255)) return false;
+	if (a === 0 || a === 10 || a === 127 || a >= 224) return false;
+	if (a === 100 && b >= 64 && b <= 127) return false;          // carrier-grade NAT, Tailscale
+	if (a === 169 && b === 254) return false;                    // link-local, cloud metadata
+	if (a === 172 && b >= 16 && b <= 31) return false;
+	if (a === 192 && b === 168) return false;
+	if (a === 192 && b === 0 && (c === 0 || c === 2)) return false;
+	if (a === 198 && (b === 18 || b === 19)) return false;
+	if (a === 198 && b === 51 && c === 100) return false;
+	if (a === 203 && b === 0 && c === 113) return false;
+	return true;
+}
+
+export async function createRelay(env = process.env, log = console.log) {
+	const { server: wisp, logging } = await import("@mercuryworkshop/wisp-js/server");
+	logging.set_level(logging.WARN);
+	const ports = (env.UNDASH_NET_PORTS ?? "53,80,443,123,8080,8443").split(",").map((p) => Number(p.trim())).filter(Boolean);
+	Object.assign(wisp.options, {
+		port_whitelist: ports,
+		allow_private_ips: false,
+		allow_loopback_ips: false,
+		allow_udp_streams: true,
+		stream_limit_total: num(env.UNDASH_NET_STREAMS, 96),
+		stream_limit_per_host: 24,
+		dns_result_order: "ipv4first",
+		parse_real_ip: false,
+		wisp_motd: null,
+	});
+	const origins = new Set((env.UNDASH_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean));
+	const maxPerClient = num(env.UNDASH_NET_PER_CLIENT, 3), maxTotal = num(env.UNDASH_NET_CLIENTS, 40);
+	const budget = num(env.UNDASH_NET_MIB, 2048) * 2 ** 20;   // bytes per connection, both directions
+	const clients = new Map();   // address -> open connections
+	let total = 0;
+
+	// Behind a reverse proxy on a private address, the visitor is the last X-Forwarded-For entry
+	// the proxy added; a direct client's own header is not believed.
+	const clientOf = (req) => {
+		const peer = (req.socket.remoteAddress ?? "").replace(/^::ffff:/, "");
+		const fwd = String(req.headers["x-forwarded-for"] ?? "").split(",").map((s) => s.trim()).filter(Boolean).at(-1);
+		return fwd && !publicIPv4(peer) ? fwd : peer;
+	};
+	const originOk = (req) => origins.has(req.headers.origin ?? "");
+
+	function upgrade(req, socket, head) {
+		const refuse = (code, why) => { socket.end(`HTTP/1.1 ${code}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`); log(`relay: refused ${clientOf(req)}: ${why}`); };
+		if (!originOk(req)) return refuse("403 Forbidden", `origin ${req.headers.origin ?? "(none)"}`);
+		const who = clientOf(req);
+		if (total >= maxTotal) return refuse("503 Service Unavailable", "relay full");
+		if ((clients.get(who) ?? 0) >= maxPerClient) return refuse("429 Too Many Requests", "too many connections");
+		clients.set(who, (clients.get(who) ?? 0) + 1); total++;
+		let bytes = 0, over = false;
+		const count = (n) => { bytes += n; if (bytes > budget && !over) { over = true; log(`relay: ${who} used its ${budget / 2 ** 20} MiB; closing`); socket.destroy(); } };
+		socket.on("data", (d) => count(d.length));
+		const write = socket.write.bind(socket);
+		socket.write = (chunk, ...rest) => { if (chunk?.length) count(chunk.length); return write(chunk, ...rest); };
+		socket.once("close", () => { total--; const n = (clients.get(who) ?? 1) - 1; if (n > 0) clients.set(who, n); else clients.delete(who); });
+		wisp.routeRequest(req, socket, head);
+	}
+
+	// One ICMP echo to a public IPv4 address, at most 4 a second per client and 8 at a time.
+	const pings = new Map(); let pinging = 0;
+	function ping(req, res, head) {
+		const json = (code, body) => res.writeHead(code, { ...head, "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
+		const host = new URL(req.url, "http://x").searchParams.get("host") ?? "";
+		const fetchSite = req.headers["sec-fetch-site"];
+		if (!(originOk(req) || fetchSite === "same-origin")) return json(403, { error: "origin" });
+		if (!publicIPv4(host)) return json(400, { error: "a public IPv4 address only" });
+		const who = clientOf(req), now = Date.now();
+		const recent = (pings.get(who) ?? []).filter((t) => now - t < 1000);
+		if (recent.length >= 4 || pinging >= 8) return json(429, { error: "slow down" });
+		recent.push(now); pings.set(who, recent);
+		if (pings.size > 5000) pings.clear();
+		pinging++;
+		const t0 = performance.now();
+		const p = spawn("ping", ["-c", "1", "-W", "2", "-n", host], { stdio: "ignore" });
+		const timer = setTimeout(() => p.kill("SIGKILL"), 3500);
+		const done = (alive) => { clearTimeout(timer); pinging--; json(200, { alive, ms: Math.round(performance.now() - t0) }); };
+		p.once("error", () => done(false));
+		p.once("exit", (code) => done(code === 0));
+	}
+	return { upgrade, ping, ports, origins };
+}

@@ -13,7 +13,13 @@ services:
     memswap_limit: 256m
     environment:
       AGL_IMAGE_URL: ${AGL_IMAGE_URL:?set AGL_IMAGE_URL to the image URL}
+      AGL_IMAGES: ${AGL_IMAGES:-}   # optional: name=URL,name=URL for the page's switch
       AGL_IMAGE_ORIGIN: ${AGL_IMAGE_ORIGIN:-}
+      # The guest's internet relay (net/relay.mjs): a proxy on this server's address, limited to
+      # public destinations and web/DNS ports, for pages of this site only. 0 turns it off.
+      UNDASH_NET: ${UNDASH_NET:-0}
+      UNDASH_ORIGINS: https://${UNDASH_HOST}
+      UNDASH_NET_PORTS: ${UNDASH_NET_PORTS:-53,80,443,123,8080,8443}
     labels:
       - traefik.enable=true
       - traefik.http.routers.undash-http.entrypoints=http

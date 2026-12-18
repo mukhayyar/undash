@@ -1,9 +1,12 @@
 // Static server for undash: cross-origin isolation (SharedArrayBuffer: several CPUs, zero-copy
 // frames), the SDK's files, and the image either from a URL (AGL_IMAGE_URL: object storage with
 // CORS and Range) or from a local file with Range requests (--image, for development).
-//   node serve.mjs [--port 8080] [--image path/to/agl.erofs]
+//   node serve.mjs [--port 8080] [--image path/to/agl.erofs] [--net]
+// --net (or UNDASH_NET=1) also runs the guest's internet relay (net/relay.mjs): off by default,
+// because it is a proxy on this machine's address.
 import { createServer } from "node:http";
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, readFileSync, statSync } from "node:fs";
+import { patchSdk } from "./lib/sdk-patch.mjs";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,6 +16,17 @@ const port = Number(arg("--port", process.env.PORT ?? 8080));
 const host = arg("--host", process.env.HOST ?? "127.0.0.1");
 const image = resolve(arg("--image", process.env.AGL_IMAGE ?? join(root, "image", "agl.erofs")));
 const imageUrl = process.env.AGL_IMAGE_URL || "/distros/agl.img";
+// More images for the page's switch (?demo=NAME): AGL_IMAGES="qt=https://...,flutter=https://..."
+const images = Object.fromEntries((process.env.AGL_IMAGES ?? "").split(",").map((e) => e.trim()).filter(Boolean).map((e) => [e.slice(0, e.indexOf("=")), e.slice(e.indexOf("=") + 1)]));
+const netOn = process.argv.includes("--net") || process.env.UNDASH_NET === "1";
+let relay = null;
+if (netOn) {
+	const { createRelay } = await import("./net/relay.mjs");
+	const own = host === "127.0.0.1" || host === "localhost" ? `http://127.0.0.1:${port},http://localhost:${port}` : "";
+	relay = await createRelay({ ...process.env, UNDASH_ORIGINS: [process.env.UNDASH_ORIGINS, own].filter(Boolean).join(",") });
+	console.log(`undash: internet relay on /wisp/ for ${[...relay.origins].join(", ") || "no origin (set UNDASH_ORIGINS)"}; ports ${relay.ports.join(", ")}`);
+}
+const patched = new Map();   // SDK path -> patched text, read once
 const mounts = [
 	["/sdk/", join(root, "node_modules", "unkernel", "dist")],
 	["/", join(root, "web")],
@@ -31,7 +45,7 @@ function locate(path) {
 	return null;
 }
 
-createServer((req, res) => {
+const server = createServer((req, res) => {
 	const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
 	const file = locate(path);
 	let st;
@@ -44,9 +58,10 @@ createServer((req, res) => {
 		"Cache-Control": "no-cache",
 	};
 	if (path === "/config.js") {
-		res.writeHead(200, { ...head, "Content-Type": "text/javascript" }).end(`export default ${JSON.stringify({ image: imageUrl })};\n`);
+		res.writeHead(200, { ...head, "Content-Type": "text/javascript" }).end(`export default ${JSON.stringify({ image: process.env.AGL_IMAGE_URL || Object.values(images)[0] || imageUrl, images, net: relay ? "/wisp/" : null })};\n`);
 		return;
 	}
+	if (path === "/net/ping") { if (relay) relay.ping(req, res, head); else res.writeHead(404, head).end("no relay"); return; }
 	if (path === "/healthz") { res.writeHead(200, { ...head, "Content-Type": "text/plain" }).end("ok"); return; }
 	if (!st?.isFile()) { res.writeHead(404, head).end("not found"); return; }
 	// The image and the SDK's files change only with a redeploy: let browsers and the CDN keep them,
@@ -56,6 +71,12 @@ createServer((req, res) => {
 	if (file === image || path.startsWith("/sdk/")) head["Cache-Control"] = "public, max-age=3600";
 	if (req.headers["if-none-match"] === etag && !req.headers.range) { res.writeHead(304, head).end(); return; }
 	head["Content-Type"] = types[extname(file)] ?? "application/octet-stream";
+	if (path.startsWith("/sdk/") && !req.headers.range) {   // the SDK with undash's patch (lib/sdk-patch.mjs)
+		const rel = path.slice(5);
+		if (!patched.has(rel)) patched.set(rel, patchSdk(rel, readFileSync(file, "utf8")));
+		const text = patched.get(rel);
+		if (text !== null) { const body = Buffer.from(text); res.writeHead(200, { ...head, "Content-Length": body.length, ETag: `"p1-${etag.slice(1)}` }).end(req.method === "HEAD" ? undefined : body); return; }
+	}
 	let start = 0, end = st.size - 1, code = 200;
 	const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
 	if (m && (m[1] || m[2])) {
@@ -69,4 +90,9 @@ createServer((req, res) => {
 	res.writeHead(code, head);
 	if (req.method === "HEAD") { res.end(); return; }
 	createReadStream(file, { start, end }).pipe(res);
-}).listen(port, host, () => console.log(`undash: http://${host}:${port}/  (image: ${process.env.AGL_IMAGE_URL ? imageUrl : image})`));
+});
+server.on("upgrade", (req, socket, head) => {
+	if (relay && new URL(req.url, "http://x").pathname === "/wisp/") relay.upgrade(req, socket, head);
+	else socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+});
+server.listen(port, host, () => console.log(`undash: http://${host}:${port}/  (image: ${process.env.AGL_IMAGE_URL ? imageUrl : image})`));

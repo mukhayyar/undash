@@ -23,6 +23,12 @@ read -r cmdline < /proc/cmdline
 case " $cmdline " in
 *" agl.init=systemd "*)
 	/usr/lib/kw/net background
+	# agl.qt=gl: Qt Quick on OpenGL again (the image's default here is its software backend,
+	# /etc/systemd/system.conf.d/10-unkernel.conf); for use with agl.gpu=1.
+	case " $cmdline " in *" agl.qt=gl "*)
+		mkdir -p /run/systemd/system.conf.d
+		printf '[Manager]\nDefaultEnvironment=QT_QUICK_BACKEND=rhi\n' > /run/systemd/system.conf.d/90-undash-qt.conf ;;
+	esac
 	for s in /lib/systemd/systemd /usr/lib/systemd/systemd; do
 		[ -x $s ] && exec $s --log-target=console --show-status=1
 	done

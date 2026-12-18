@@ -9,6 +9,7 @@
     "check": "node bin/undash.mjs check"
   },
   "dependencies": {
+    "@mercuryworkshop/wisp-js": "^0.5.4",
     "unkernel": "0.3.0-261211-8c60aa6"
   },
   "engines": {

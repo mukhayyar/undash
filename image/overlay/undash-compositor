@@ -1,0 +1,19 @@
+#!/bin/sh
+# Starts agl-compositor for unkernel, with the renderer the page asked for on the kernel command line:
+#   (default)   pixman: the compositor draws in software. Works everywhere, including Node.
+#   agl.gpu=1   GL: the compositor and its GL clients (Flutter, Qt with OpenGL) draw through the
+#               guest's virtio-gpu, which unkernel runs on the page's WebGL2, so on the real GPU.
+#               Needs a browser; falls back to pixman when the render node is missing.
+args="--config /etc/xdg/weston/weston.ini --idle-time=0"
+read -r cmdline < /proc/cmdline
+case " $cmdline " in
+*" agl.gpu=1 "*)
+	i=0; while [ ! -e /dev/dri/renderD128 ] && [ $i -lt 20 ]; do sleep 0.5; i=$((i + 1)); done
+	if [ -e /dev/dri/renderD128 ]; then
+		echo "undash-compositor: GL renderer on virtio-gpu"
+		exec /usr/bin/agl-compositor $args "$@"
+	fi
+	echo "undash-compositor: agl.gpu=1 but no /dev/dri/renderD128; using pixman" >&2
+	;;
+esac
+exec /usr/bin/agl-compositor $args --use-pixman "$@"
