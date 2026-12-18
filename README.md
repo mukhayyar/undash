@@ -3,9 +3,10 @@
 **Run an Automotive Grade Linux image in a browser tab.** Live: **https://agl.mukhayyar.my.id**
 
 <p align="center">
-  <img src="docs/homescreen.png" width="30%" alt="The AGL demo homescreen: launcher, media player, HVAC, navigation, phone, radio and settings tiles">
-  <img src="docs/page-hvac.png" width="62%" alt="The undash page: AGL's HVAC app on the left, the Linux boot console on the right">
+  <img src="docs/flutter.png" width="30%" alt="AGL's Flutter demo: gauges for RPM, speed and fuel, tyre pressures, a navigation bar">
+  <img src="docs/homescreen.png" width="30%" alt="AGL's Qt demo homescreen: launcher, media player, HVAC, navigation, phone, radio and settings tiles">
 </p>
+<p align="center"><em>AGL's two demo interfaces, both running in a browser tab: Flutter (left) and Qt (right).</em></p>
 
 You built [Automotive Grade Linux](https://www.automotivelinux.org/) (AGL), or downloaded one of its
 ready-made images. undash boots that image without QEMU, a board or a VM: in Node for an automated
@@ -25,6 +26,32 @@ AGL compositor, the Qt homescreen, PipeWire, the KUKSA databroker. Nothing is st
 
 undash is an independent project, not affiliated with or endorsed by the Linux Foundation or the
 Automotive Grade Linux project. "Automotive Grade Linux" and "AGL" are their marks.
+
+## The two demos
+
+AGL publishes two demo systems with the same services underneath and a different interface on top.
+Both run here, and the page has a switch between them.
+
+| | Flutter demo | Qt demo |
+| --- | --- | --- |
+| AGL image | `agl-ivi-demo-flutter` | `agl-ivi-demo-qt` |
+| Interface | one Flutter app (`flutter-ics-homescreen`): dashboard, HVAC, media, settings | a Qt homescreen and launcher, each app its own program |
+| Try it | <https://agl.mukhayyar.my.id/?demo=flutter> (the site's default) | <https://agl.mukhayyar.my.id/?demo=qt> |
+| Drawing | needs the GPU mode (WebGL 2) | GPU mode, or software |
+| Ready-to-boot image | [agl-flutter erofs, 1.2 GB](https://agl-img.mukhayyar.my.id/distros/agl-flutter-0a5e8ba1eda77d86.erofs) | [agl-qt erofs, 1.1 GB](https://agl-img.mukhayyar.my.id/distros/agl-qt-71f701e6c979b11f.erofs) |
+| Get it | `image/fetch-demo.sh flutter work/agl-flutter.erofs` | `image/fetch-demo.sh qt work/agl-qt.erofs` |
+| Built from | [AGL's snapshot](https://download.automotivelinux.org/AGL/snapshots/master/latest/qemuarm64/deploy/images/qemuarm64/) `agl-ivi-demo-flutter-qemuarm64-20261217035034.ext4.xz` | the same place, `agl-ivi-demo-qt-qemuarm64-20261217031559.ext4.xz` |
+
+The ready-to-boot images are AGL's own files after `undash prepare` and `image/build-erofs.sh`,
+nothing else. A browser without WebGL 2 gets the Qt demo, because the Flutter one cannot draw there;
+for the same reason `undash check` (Node, no GPU) only reports that the Flutter image boots.
+
+<p align="center">
+  <img src="docs/apps.png" width="80%" alt="Seven screens of the Qt demo: launcher, HVAC, dashboard, media player, navigation, settings, radio">
+</p>
+<p align="center">
+  <img src="docs/page-hvac.png" width="62%" alt="The undash page: AGL's HVAC app on the left, the Linux boot console on the right">
+</p>
 
 ## Where is everything?
 
@@ -60,7 +87,7 @@ to start from AGL's own files or your build instead, see [Run your own AGL image
 ```sh
 git clone https://github.com/mukhayyar/undash && cd undash && npm install
 
-image/fetch-demo.sh qt work/agl.erofs      # a ready-to-boot image, 1.1 GB
+image/fetch-demo.sh qt work/agl.erofs      # a ready-to-boot image, 1.1 GB (or: flutter)
 
 node bin/undash.mjs check work/agl.erofs --screenshot home.png
 #   undash: Automotive Grade Linux 22.91.0 (walleye) answers after 16 s
@@ -87,10 +114,6 @@ server without a GPU ([What works](docs/compatibility.md) has the full table):
   QEMU with KVM; it is for looking at a build and learning AGL, not for benchmarks.
 - No WiFi and no CAN bus yet: both need a kernel variant.
 
-<p align="center">
-  <img src="docs/flutter.png" width="30%" alt="AGL's Flutter demo: gauges for RPM, speed and fuel, tyre pressures, a navigation bar">
-  <img src="docs/apps.png" width="66%" alt="Seven screens of the Qt demo: launcher, HVAC, dashboard, media player, navigation, settings, radio">
-</p>
 
 ## Credits
 
