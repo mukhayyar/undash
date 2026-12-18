@@ -42,10 +42,10 @@ function consoleWrite(bytes) {
 async function watchInstalls(vm) {
 	const probe = `[ -d /var/lib/flatpak ] && command -v flatpak >/dev/null || { echo none; exit 0; }
 u=$(systemctl is-active flatpak-repos-setup.service 2>/dev/null)
-p=$(pgrep -x flatpak >/dev/null && echo 1 || echo 0)
+w=$(ps -eo comm,args | awk '$1 == "flatpak" && ($3 == "install" || $3 == "update") { $1 = ""; print; exit }' | cut -c2-120)
+p=$([ -n "$w" ] && echo 1 || echo 0)
 k=$(df -k /var/lib/flatpak | awk 'NR==2 {print $3}')
 n=$(ls /var/lib/flatpak/app /var/lib/flatpak/runtime 2>/dev/null | grep -c -v -e '^$' -e ':$')
-w=$(ps -eo args | grep -o 'flatpak install.*' | grep -v grep | head -1 | tr -s ' ' | cut -c1-120)
 echo "$u|$p|$k|$n|$w"`;
 	const say = (text) => consoleWrite(new TextEncoder().encode(`\n[undash] ${text}\n`));
 	const list = async () => (await vm.exec("sh", ["-c", "ls /var/lib/flatpak/app /var/lib/flatpak/runtime 2>/dev/null | grep -v -e '^$' -e ':$' | sort"], { user: "root", timeout: 20000 })).stdout.split("\n").filter(Boolean);
