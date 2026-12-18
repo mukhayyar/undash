@@ -49,6 +49,15 @@ electric car sends `TractionBattery.Temperature.Average` instead.
 
 ## How a value reaches the dashboard
 
+The program inside AGL that takes the page's values is compiled: [`guest-src/drive`](../guest-src/drive)
+(Go, one static binary, 4 MB compressed, sent into the guest when the Simulator tab opens). It
+replaced a Python script of the same behaviour ([`web/guest/drive.py`](../web/guest/drive.py), kept
+as the fallback and as the specification), because Python needs 20 to 100 seconds to start under
+emulation: measured on a busy guest, the feed was ready 102 s after opening the tab with Python and
+14 s with the compiled one (0.6 s of that is the program, the rest is sending it in). It stays up
+while the car is parked, always takes the newest state and drops what queued behind it, and runs
+ahead of installs, which get the lowest priority.
+
 There are two paths, and the tab lets you choose. The second is the one a real car uses.
 
 ```

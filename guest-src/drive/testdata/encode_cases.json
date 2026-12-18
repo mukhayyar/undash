@@ -1,0 +1,4902 @@
+[
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 255.9921875
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 142.8044569533556
+  },
+  "data": "4766000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 511.984375
+  },
+  "data": "fffe000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 130.6177823245544
+  },
+  "data": "4150000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 255.9921875
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 1
+  },
+  "data": "0080000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 106.97634621535781
+  },
+  "data": "357c000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 306.24927931105236
+  },
+  "data": "9920000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 368.3718461948181
+  },
+  "data": "b830000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 291.3134820724326
+  },
+  "data": "91a8000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 511.984375
+  },
+  "data": "fffe000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 255.9921875
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 1
+  },
+  "data": "0080000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 511.984375
+  },
+  "data": "fffe000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 169.77895498076276
+  },
+  "data": "54e4000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 175.8017213884378
+  },
+  "data": "57e6000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_1",
+  "values": {
+   "PT_VehicleSpeed": 1
+  },
+  "data": "0080000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 69.69672428010956,
+   "PT_EngineSpeed": 1,
+   "PT_FuelLevelLow": 0.24513231603158503
+  },
+  "data": "00b2000400000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 85.3209704214915,
+   "PT_EngineSpeed": 0,
+   "PT_FuelLevelLow": 1
+  },
+  "data": "00da000000008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 1,
+   "PT_EngineSpeed": 8191.875,
+   "PT_FuelLevelLow": 0
+  },
+  "data": "0003800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 0,
+   "PT_EngineSpeed": 0,
+   "PT_FuelLevelLow": 0.9486362273900857
+  },
+  "data": "0000000000008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 33.04036369307728,
+   "PT_EngineSpeed": 4175.451142671787,
+   "PT_FuelLevelLow": 1
+  },
+  "data": "0054413e00008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 0,
+   "PT_EngineSpeed": 0,
+   "PT_FuelLevelLow": 1
+  },
+  "data": "0000000000008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 0,
+   "PT_EngineSpeed": 0,
+   "PT_FuelLevelLow": 0.4536898357699546
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 0,
+   "PT_EngineSpeed": 16203.345907632838,
+   "PT_FuelLevelLow": 0.9306361584995233
+  },
+  "data": "0000fd2d00008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 1,
+   "PT_EngineSpeed": 9708.628934420782,
+   "PT_FuelLevelLow": 0.3989354997656067
+  },
+  "data": "000397b300000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 1,
+   "PT_EngineSpeed": 12148.516411883358,
+   "PT_FuelLevelLow": 0.7238112559997636
+  },
+  "data": "0003bdd200008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 91.69635259253154,
+   "PT_EngineSpeed": 8191.875,
+   "PT_FuelLevelLow": 0.5
+  },
+  "data": "00ea800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 0,
+   "PT_EngineSpeed": 8191.875,
+   "PT_FuelLevelLow": 1
+  },
+  "data": "0000800000008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 96.43763853533099,
+   "PT_EngineSpeed": 8191.875,
+   "PT_FuelLevelLow": 1
+  },
+  "data": "00f6800000008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 50.0,
+   "PT_EngineSpeed": 16383.75,
+   "PT_FuelLevelLow": 0.31895169239425825
+  },
+  "data": "007fffff00000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 0,
+   "PT_EngineSpeed": 1,
+   "PT_FuelLevelLow": 0.02788129382200233
+  },
+  "data": "0000000400000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 50.0,
+   "PT_EngineSpeed": 1,
+   "PT_FuelLevelLow": 1
+  },
+  "data": "007f000400008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 0,
+   "PT_EngineSpeed": 8191.875,
+   "PT_FuelLevelLow": 1
+  },
+  "data": "0000800000008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 77.17108785923654,
+   "PT_EngineSpeed": 16383.75,
+   "PT_FuelLevelLow": 0.5
+  },
+  "data": "00c5ffff00000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 0,
+   "PT_EngineSpeed": 8191.875,
+   "PT_FuelLevelLow": 1
+  },
+  "data": "0000800000008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 26.318362698429144,
+   "PT_EngineSpeed": 8191.875,
+   "PT_FuelLevelLow": 0.19088934070702246
+  },
+  "data": "0043800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 63.533302995500485,
+   "PT_EngineSpeed": 8191.875,
+   "PT_FuelLevelLow": 0.40529875422498374
+  },
+  "data": "00a2800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 100,
+   "PT_EngineSpeed": 16087.533065565014,
+   "PT_FuelLevelLow": 0
+  },
+  "data": "00fffb5e00000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 100,
+   "PT_EngineSpeed": 1,
+   "PT_FuelLevelLow": 0.23938418064812372
+  },
+  "data": "00ff000400000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 100,
+   "PT_EngineSpeed": 10265.961330454475,
+   "PT_FuelLevelLow": 1
+  },
+  "data": "00ffa06800008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_2",
+  "values": {
+   "PT_FuelLevelPct": 0,
+   "PT_EngineSpeed": 1,
+   "PT_FuelLevelLow": 1
+  },
+  "data": "0000000400008000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0,
+   "PT_LeftTurnOn": 0.9547714332932747,
+   "PT_RightTurnOn": 1
+  },
+  "data": "0600000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 1,
+   "PT_LeftTurnOn": 0,
+   "PT_RightTurnOn": 0.5789443925216803
+  },
+  "data": "0500000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0.19887014617866372,
+   "PT_LeftTurnOn": 0.5,
+   "PT_RightTurnOn": 0.843314272568395
+  },
+  "data": "0400000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0.4314323781068995,
+   "PT_LeftTurnOn": 1,
+   "PT_RightTurnOn": 0
+  },
+  "data": "0200000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0.5,
+   "PT_LeftTurnOn": 0.5,
+   "PT_RightTurnOn": 1
+  },
+  "data": "0400000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 1,
+   "PT_LeftTurnOn": 0.8578087651963179,
+   "PT_RightTurnOn": 0.23051298261436182
+  },
+  "data": "0300000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0.26644872789603946,
+   "PT_LeftTurnOn": 0.49992372422577547,
+   "PT_RightTurnOn": 0.054358622517301725
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0.5,
+   "PT_LeftTurnOn": 0.5,
+   "PT_RightTurnOn": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 1,
+   "PT_LeftTurnOn": 0,
+   "PT_RightTurnOn": 1
+  },
+  "data": "0500000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0.42155790641681035,
+   "PT_LeftTurnOn": 0,
+   "PT_RightTurnOn": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 1,
+   "PT_LeftTurnOn": 1,
+   "PT_RightTurnOn": 0
+  },
+  "data": "0300000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0,
+   "PT_LeftTurnOn": 1,
+   "PT_RightTurnOn": 0.24993543166216392
+  },
+  "data": "0200000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 1,
+   "PT_LeftTurnOn": 0.34571128520116845,
+   "PT_RightTurnOn": 0.5382262379482197
+  },
+  "data": "0500000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 1,
+   "PT_LeftTurnOn": 0,
+   "PT_RightTurnOn": 0
+  },
+  "data": "0100000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0.5,
+   "PT_LeftTurnOn": 0.43475487084691034,
+   "PT_RightTurnOn": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0,
+   "PT_LeftTurnOn": 0.2176342534149478,
+   "PT_RightTurnOn": 0.9501602645537927
+  },
+  "data": "0400000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0.06587848004097852,
+   "PT_LeftTurnOn": 0,
+   "PT_RightTurnOn": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0.766318167905952,
+   "PT_LeftTurnOn": 0,
+   "PT_RightTurnOn": 0.35389360965739947
+  },
+  "data": "0100000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0,
+   "PT_LeftTurnOn": 1,
+   "PT_RightTurnOn": 0
+  },
+  "data": "0200000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0,
+   "PT_LeftTurnOn": 0.9363007218355497,
+   "PT_RightTurnOn": 0.6590790580084335
+  },
+  "data": "0600000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0,
+   "PT_LeftTurnOn": 0.5,
+   "PT_RightTurnOn": 1
+  },
+  "data": "0400000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0,
+   "PT_LeftTurnOn": 0.5,
+   "PT_RightTurnOn": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 0,
+   "PT_LeftTurnOn": 1,
+   "PT_RightTurnOn": 1
+  },
+  "data": "0600000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 1,
+   "PT_LeftTurnOn": 0,
+   "PT_RightTurnOn": 0.10515925130137804
+  },
+  "data": "0100000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Vehicle_Status_3",
+  "values": {
+   "PT_HazardOn": 1,
+   "PT_LeftTurnOn": 0.06505399001296097,
+   "PT_RightTurnOn": 0
+  },
+  "data": "0100000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 35.54538629665225,
+   "PT_TempRight": 50.0,
+   "PT_FanSpeed": 100
+  },
+  "data": "55780000ff000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 0,
+   "PT_TempRight": 22.415994374985893,
+   "PT_FanSpeed": 50.0
+  },
+  "data": "003600007f000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 67.20973983278725,
+   "PT_TempRight": 74.36554581242163,
+   "PT_FanSpeed": 0
+  },
+  "data": "a1b2000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 35.937667016207676,
+   "PT_TempRight": 1,
+   "PT_FanSpeed": 0
+  },
+  "data": "5602000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 16.111542103605046,
+   "PT_TempRight": 1,
+   "PT_FanSpeed": 1
+  },
+  "data": "2702000003000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 1,
+   "PT_TempRight": 0,
+   "PT_FanSpeed": 50.0
+  },
+  "data": "020000007f000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 26.35397351242631,
+   "PT_TempRight": 0,
+   "PT_FanSpeed": 50.0
+  },
+  "data": "3f0000007f000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 84.25347044528085,
+   "PT_TempRight": 1,
+   "PT_FanSpeed": 1
+  },
+  "data": "ca02000003000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 100,
+   "PT_TempRight": 39.01412997795409,
+   "PT_FanSpeed": 51.84458307534915
+  },
+  "data": "f05e000084000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 50.0,
+   "PT_TempRight": 0,
+   "PT_FanSpeed": 0
+  },
+  "data": "7800000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 50.0,
+   "PT_TempRight": 95.7245269122259,
+   "PT_FanSpeed": 68.86597006286465
+  },
+  "data": "78e60000b0000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 50.0,
+   "PT_TempRight": 1,
+   "PT_FanSpeed": 1
+  },
+  "data": "7802000003000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 100,
+   "PT_TempRight": 0,
+   "PT_FanSpeed": 50.0
+  },
+  "data": "f00000007f000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 1,
+   "PT_TempRight": 89.84282098368716,
+   "PT_FanSpeed": 0
+  },
+  "data": "02d8000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 5.32848655115159,
+   "PT_TempRight": 30.243961509120652,
+   "PT_FanSpeed": 0
+  },
+  "data": "0d49000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 1,
+   "PT_TempRight": 100,
+   "PT_FanSpeed": 64.1812362687723
+  },
+  "data": "02f00000a4000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 0,
+   "PT_TempRight": 0,
+   "PT_FanSpeed": 0.22297076628078338
+  },
+  "data": "0000000001000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 50.0,
+   "PT_TempRight": 100,
+   "PT_FanSpeed": 81.77974131519947
+  },
+  "data": "78f00000d1000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 50.0,
+   "PT_TempRight": 1,
+   "PT_FanSpeed": 100
+  },
+  "data": "78020000ff000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 0,
+   "PT_TempRight": 0,
+   "PT_FanSpeed": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 1,
+   "PT_TempRight": 50.0,
+   "PT_FanSpeed": 100
+  },
+  "data": "02780000ff000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 0,
+   "PT_TempRight": 13.543853395483762,
+   "PT_FanSpeed": 100
+  },
+  "data": "00210000ff000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 57.10929020702018,
+   "PT_TempRight": 100,
+   "PT_FanSpeed": 0
+  },
+  "data": "89f0000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 53.474481527520965,
+   "PT_TempRight": 1,
+   "PT_FanSpeed": 15.329528303009099
+  },
+  "data": "8002000027000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "HVAC_Control_1",
+  "values": {
+   "PT_TempLeft": 0,
+   "PT_TempRight": 0,
+   "PT_FanSpeed": 1
+  },
+  "data": "0000000003000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 100
+  },
+  "data": "00000000000000ff"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 46.18124440561099
+  },
+  "data": "0000000000000076"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 100
+  },
+  "data": "00000000000000ff"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 1
+  },
+  "data": "0000000000000003"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 1
+  },
+  "data": "0000000000000003"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 100
+  },
+  "data": "00000000000000ff"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 47.19228841803043
+  },
+  "data": "0000000000000078"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 1
+  },
+  "data": "0000000000000003"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 50.0
+  },
+  "data": "000000000000007f"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 100
+  },
+  "data": "00000000000000ff"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 21.280505852264252
+  },
+  "data": "0000000000000036"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 87.11239737713228
+  },
+  "data": "00000000000000de"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 10.035643825590302
+  },
+  "data": "000000000000001a"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 14.279754373321351
+  },
+  "data": "0000000000000024"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 1
+  },
+  "data": "0000000000000003"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 50.0
+  },
+  "data": "000000000000007f"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 72.87343700344778
+  },
+  "data": "00000000000000ba"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 100
+  },
+  "data": "00000000000000ff"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 94.9439322836321
+  },
+  "data": "00000000000000f2"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Engine",
+  "values": {
+   "ThrottlePosition": 1
+  },
+  "data": "0000000000000003"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 235.21096028734857,
+   "SteeringPosition": -45.38844131662415,
+   "BrakePressure": 0
+  },
+  "data": "eb303f7000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 1,
+   "SteeringPosition": 1,
+   "BrakePressure": 0
+  },
+  "data": "0100817000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 69.83467640088271,
+   "SteeringPosition": 1,
+   "BrakePressure": 881.3771997017526
+  },
+  "data": "45d081700c000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 100.69996731761624,
+   "SteeringPosition": -90,
+   "BrakePressure": 7145.252069468841
+  },
+  "data": "64b000005f000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 81.34677969795369,
+   "SteeringPosition": 59.70506003190138,
+   "BrakePressure": 9562.5
+  },
+  "data": "5160d4f080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 144.31027514539394,
+   "SteeringPosition": -90,
+   "BrakePressure": 11321.879495260562
+  },
+  "data": "9050000097000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 0,
+   "SteeringPosition": 0,
+   "BrakePressure": 0
+  },
+  "data": "0000800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 1,
+   "SteeringPosition": 0,
+   "BrakePressure": 9562.5
+  },
+  "data": "0100800080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 0,
+   "SteeringPosition": -60.291073930259756,
+   "BrakePressure": 3574.62293198825
+  },
+  "data": "00002a4030000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 42.82613371692551,
+   "SteeringPosition": -22.608147531680032,
+   "BrakePressure": 12310.645599421876
+  },
+  "data": "2ad05fe0a4000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 0,
+   "SteeringPosition": 0,
+   "BrakePressure": 1
+  },
+  "data": "0000800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 127.96875,
+   "SteeringPosition": -0.02197265625,
+   "BrakePressure": 0
+  },
+  "data": "8000800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 148.9519209338696,
+   "SteeringPosition": 0,
+   "BrakePressure": 1
+  },
+  "data": "94f0800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 0,
+   "SteeringPosition": 89.9560546875,
+   "BrakePressure": 19125
+  },
+  "data": "0000fff0ff000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 187.70484805511757,
+   "SteeringPosition": 0,
+   "BrakePressure": 0
+  },
+  "data": "bbb0800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 1,
+   "SteeringPosition": 89.9560546875,
+   "BrakePressure": 0
+  },
+  "data": "0100fff000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 121.52861715930888,
+   "SteeringPosition": 1,
+   "BrakePressure": 0
+  },
+  "data": "7980817000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 127.96875,
+   "SteeringPosition": 0,
+   "BrakePressure": 0
+  },
+  "data": "8000800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 187.20341285523855,
+   "SteeringPosition": 89.9560546875,
+   "BrakePressure": 1
+  },
+  "data": "bb30fff000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 108.08270587864881,
+   "SteeringPosition": -90,
+   "BrakePressure": 0
+  },
+  "data": "6c10000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 110.7170167941779,
+   "SteeringPosition": -24.653467177001843,
+   "BrakePressure": 1
+  },
+  "data": "6eb05cf000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 255.9375,
+   "SteeringPosition": 20.04860320697722,
+   "BrakePressure": 9562.5
+  },
+  "data": "fff09c8080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 13.55912664293362,
+   "SteeringPosition": -0.02197265625,
+   "BrakePressure": 1
+  },
+  "data": "0d90800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 0,
+   "SteeringPosition": -57.05355280708625,
+   "BrakePressure": 19125
+  },
+  "data": "00002ee0ff000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ABS",
+  "values": {
+   "VehicleSpeed": 158.77800546125158,
+   "SteeringPosition": 1,
+   "BrakePressure": 9562.5
+  },
+  "data": "9ec0817080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 63.0
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 91.94192492409002
+  },
+  "data": "5d00000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 117.8264679588221
+  },
+  "data": "7700000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 1.0605414539644045
+  },
+  "data": "0200000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 59.799248508056806
+  },
+  "data": "3d00000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 63.0
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 29.732458151392848
+  },
+  "data": "1f00000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 93.91613309425836
+  },
+  "data": "5f00000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 127
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 0
+  },
+  "data": "0100000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 127
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 70.2726847664283
+  },
+  "data": "4700000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 0
+  },
+  "data": "0100000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 0
+  },
+  "data": "0100000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 1
+  },
+  "data": "0200000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 10.013695117203184
+  },
+  "data": "0b00000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 69.62472662205575
+  },
+  "data": "4700000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 1
+  },
+  "data": "0200000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 60.461290898326666
+  },
+  "data": "3d00000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 0
+  },
+  "data": "0100000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 68.78486626041311
+  },
+  "data": "4600000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 92.84006686506424
+  },
+  "data": "5e00000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 39.29373280080692
+  },
+  "data": "2800000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": -1
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Transmission",
+  "values": {
+   "Gear": 63.0
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 100000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 13093.595617533272
+  },
+  "data": "2180000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 30839.190966602837
+  },
+  "data": "4ef0000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 22627.465603729237
+  },
+  "data": "39f0000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 100000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 86317.47828275777
+  },
+  "data": "dd00000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 58741.67099631823
+  },
+  "data": "9660000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 50000.0
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 100000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 38047.52937010591
+  },
+  "data": "6160000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 100000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 100000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 100000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 50000.0
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 96785.81231730501
+  },
+  "data": "f7c0000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 50000.0
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 86741.58793366868
+  },
+  "data": "de10000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Airbag",
+  "values": {
+   "CollisionIntensity": 100000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 0.0,
+   "AccelerationY": 1,
+   "AccelerationZ": 1000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 0.0,
+   "AccelerationY": -1000,
+   "AccelerationZ": -1000
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -600.2580593380492,
+   "AccelerationY": -1000,
+   "AccelerationZ": 1000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 1000,
+   "AccelerationY": 924.6634573762819,
+   "AccelerationZ": -771.740236287985
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -415.70549490330836,
+   "AccelerationY": -1000,
+   "AccelerationZ": 0.0
+  },
+  "data": "4ad0000080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -417.06827421427397,
+   "AccelerationY": -475.87895015232243,
+   "AccelerationZ": 213.54582992357973
+  },
+  "data": "4aa043109b500000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 1,
+   "AccelerationY": 1000,
+   "AccelerationZ": -823.3734879520939
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 0.0,
+   "AccelerationY": 1,
+   "AccelerationZ": -629.3649016985619
+  },
+  "data": "800080202f700000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -44.39353076097598,
+   "AccelerationY": -1000,
+   "AccelerationZ": -1000
+  },
+  "data": "7a50000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -1000,
+   "AccelerationY": 56.62494716545916,
+   "AccelerationZ": 1
+  },
+  "data": "0000874080200000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -460.49192559066637,
+   "AccelerationY": 0.0,
+   "AccelerationZ": 1
+  },
+  "data": "4510800080200000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -930.2433489594632,
+   "AccelerationY": -800.866668593113,
+   "AccelerationZ": -1000
+  },
+  "data": "08f0198000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -600.9759034465883,
+   "AccelerationY": 1000,
+   "AccelerationZ": 1
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 1,
+   "AccelerationY": -1000,
+   "AccelerationZ": 0.0
+  },
+  "data": "8020000080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 1000,
+   "AccelerationY": -1000,
+   "AccelerationZ": -99.57987716458354
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 0,
+   "AccelerationY": 0,
+   "AccelerationZ": 0.0
+  },
+  "data": "8000800080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 0.0,
+   "AccelerationY": 0,
+   "AccelerationZ": 0.0
+  },
+  "data": "8000800080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 1000,
+   "AccelerationY": 0,
+   "AccelerationZ": 1000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 1000,
+   "AccelerationY": 0.0,
+   "AccelerationZ": -258.4571351969156
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -1000,
+   "AccelerationY": 1,
+   "AccelerationZ": 1000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 1000,
+   "AccelerationY": 0,
+   "AccelerationZ": -652.1852614542231
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -108.8644099864149,
+   "AccelerationY": 0.0,
+   "AccelerationZ": 1
+  },
+  "data": "7210800080200000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 408.27466160411814,
+   "AccelerationY": 0,
+   "AccelerationZ": -1000
+  },
+  "data": "b440800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": -1000,
+   "AccelerationY": 1,
+   "AccelerationZ": 1000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU1",
+  "values": {
+   "AccelerationX": 0.0,
+   "AccelerationY": 1000,
+   "AccelerationZ": 0.0
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 0,
+   "GyroscopeY": -611.4163778549287,
+   "GyroscopeZ": 0.0
+  },
+  "data": "800031c080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": -1000,
+   "GyroscopeY": 866.9065169134653,
+   "GyroscopeZ": 0.0
+  },
+  "data": "0000eef080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": -968.3186787231119,
+   "GyroscopeY": 0.0,
+   "GyroscopeZ": 0
+  },
+  "data": "0410800080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 1000,
+   "GyroscopeY": -1000,
+   "GyroscopeZ": 0.0
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 1,
+   "GyroscopeY": 0.0,
+   "GyroscopeZ": -298.7922744095579
+  },
+  "data": "8020800059c00000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 231.2518168871161,
+   "GyroscopeY": -1000,
+   "GyroscopeZ": 0.0
+  },
+  "data": "9da0000080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 0.0,
+   "GyroscopeY": 1,
+   "GyroscopeZ": -1000
+  },
+  "data": "8000802000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": -42.669803106953395,
+   "GyroscopeY": 0.0,
+   "GyroscopeZ": 0.0
+  },
+  "data": "7a90800080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": -185.54537816917866,
+   "GyroscopeY": 1000,
+   "GyroscopeZ": -1000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 318.20011330090097,
+   "GyroscopeY": 1000,
+   "GyroscopeZ": -302.927630494171
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 1,
+   "GyroscopeY": 1,
+   "GyroscopeZ": 81.78497938228065
+  },
+  "data": "802080208a700000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 184.27419091257502,
+   "GyroscopeY": 453.71625065942,
+   "GyroscopeZ": 1000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 402.3716175688203,
+   "GyroscopeY": 1,
+   "GyroscopeZ": -1000
+  },
+  "data": "b380802000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 0,
+   "GyroscopeY": -1000,
+   "GyroscopeZ": 0
+  },
+  "data": "8000000080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 1,
+   "GyroscopeY": 21.574829620697415,
+   "GyroscopeZ": -1000
+  },
+  "data": "802082c000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 1,
+   "GyroscopeY": 1,
+   "GyroscopeZ": -1000
+  },
+  "data": "8020802000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": -1000,
+   "GyroscopeY": 503.1376405995943,
+   "GyroscopeZ": 160.46229206620842
+  },
+  "data": "0000c06094900000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": -1000,
+   "GyroscopeY": 1,
+   "GyroscopeZ": -1000
+  },
+  "data": "0000802000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 0,
+   "GyroscopeY": 1000,
+   "GyroscopeZ": 0
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 0.0,
+   "GyroscopeY": -714.9082699792897,
+   "GyroscopeZ": 1
+  },
+  "data": "8000248080200000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": -1000,
+   "GyroscopeY": 0.0,
+   "GyroscopeZ": -1000
+  },
+  "data": "0000800000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 1000,
+   "GyroscopeY": -1000,
+   "GyroscopeZ": -1000
+  },
+  "error": "Unsigned integer value 4096 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 0.0,
+   "GyroscopeY": 0.0,
+   "GyroscopeZ": 1
+  },
+  "data": "8000800080200000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 489.7115904879688,
+   "GyroscopeY": 1,
+   "GyroscopeZ": 0.0
+  },
+  "data": "beb0802080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "IMU2",
+  "values": {
+   "GyroscopeX": 1,
+   "GyroscopeY": 1,
+   "GyroscopeZ": 1
+  },
+  "data": "8020802080200000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 13.36375914756087,
+   "Longitude": -180
+  },
+  "data": "930198a200000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 90,
+   "Longitude": 0.0
+  },
+  "error": "Unsigned integer value 4294967296 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 0,
+   "Longitude": -115.52188166218127
+  },
+  "data": "800000002dd9e21b"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": -47.236472111082804,
+   "Longitude": 0.0
+  },
+  "data": "3cd1b9b180000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": -90,
+   "Longitude": 0
+  },
+  "data": "0000000080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 0.0,
+   "Longitude": -180
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": -90,
+   "Longitude": -65.95359411019514
+  },
+  "data": "00000000511983bd"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 23.181830031119205,
+   "Longitude": -128.65191514422506
+  },
+  "data": "a0f83f2a2483a232"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 71.42364962898102,
+   "Longitude": 180
+  },
+  "error": "Unsigned integer value 4294967296 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 0,
+   "Longitude": 180
+  },
+  "error": "Unsigned integer value 4294967296 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 90,
+   "Longitude": 1
+  },
+  "error": "Unsigned integer value 4294967296 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 90,
+   "Longitude": 180
+  },
+  "error": "Unsigned integer value 4294967296 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 90,
+   "Longitude": 0
+  },
+  "error": "Unsigned integer value 4294967296 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 0,
+   "Longitude": 42.497476516463564
+  },
+  "data": "800000009e386df4"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 1,
+   "Longitude": -142.95892532568223
+  },
+  "data": "816c16c11a571f32"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 0,
+   "Longitude": -180
+  },
+  "data": "8000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": -74.19258167600488,
+   "Longitude": 1
+  },
+  "data": "167b4e2d80b60b61"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": -83.68545724612395,
+   "Longitude": -180
+  },
+  "data": "08fb0e0b00000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 1,
+   "Longitude": 180
+  },
+  "error": "Unsigned integer value 4294967296 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": -44.115525294362286,
+   "Longitude": -2.998212285258745
+  },
+  "data": "414207057dde312e"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 60.57147658377443,
+   "Longitude": 1
+  },
+  "data": "d62566d080b60b61"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": -90,
+   "Longitude": 0
+  },
+  "data": "0000000080000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 90,
+   "Longitude": -180
+  },
+  "error": "Unsigned integer value 4294967296 out of range."
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 22.218144410755528,
+   "Longitude": -180
+  },
+  "data": "9f99612800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "GNSS",
+  "values": {
+   "Latitude": 2.5928401611915888,
+   "Longitude": 152.2803546484838
+  },
+  "data": "83b00638ec49cae5"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 1,
+   "SW_Info": 1,
+   "SW_Next": 0,
+   "SW_VolumeDown": 0.6517704812152358,
+   "SW_Mode": 1,
+   "SW_VolumeUp": 0,
+   "SW_Previous": 0,
+   "SW_PhoneCall": 0.7469533771283543,
+   "SW_PhoneHangup": 0.9877152380887466,
+   "SW_Voice": 0.8175898439929988,
+   "SW_CruiseDistance": 1,
+   "SW_CruiseLimit": 0,
+   "SW_CruiseCancel": 0.5,
+   "SW_CruiseSet": 0.9771716429464357,
+   "SW_CruiseResume": 0.5057098935759441,
+   "SW_CruiseEnable": 1,
+   "SW_LaneDepartureWarning": 0.8842707071937529,
+   "SW_Horn": 0.4105885619277707
+  },
+  "data": "000000003307d101"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0,
+   "SW_Info": 0,
+   "SW_Next": 0.5,
+   "SW_VolumeDown": 0,
+   "SW_Mode": 1,
+   "SW_VolumeUp": 0,
+   "SW_Previous": 1,
+   "SW_PhoneCall": 1,
+   "SW_PhoneHangup": 1,
+   "SW_Voice": 1,
+   "SW_CruiseDistance": 1,
+   "SW_CruiseLimit": 0,
+   "SW_CruiseCancel": 0.7693761327324955,
+   "SW_CruiseSet": 0.6189907228447401,
+   "SW_CruiseResume": 0.5,
+   "SW_CruiseEnable": 1,
+   "SW_LaneDepartureWarning": 0.5,
+   "SW_Horn": 0
+  },
+  "data": "00000000a0079900"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 1,
+   "SW_Info": 1,
+   "SW_Next": 1,
+   "SW_VolumeDown": 0,
+   "SW_Mode": 0.36055090186007843,
+   "SW_VolumeUp": 0.06781228438455855,
+   "SW_Previous": 1,
+   "SW_PhoneCall": 0.0015681525754467351,
+   "SW_PhoneHangup": 1,
+   "SW_Voice": 0.5107338359942863,
+   "SW_CruiseDistance": 0,
+   "SW_CruiseLimit": 0.5,
+   "SW_CruiseCancel": 0.7851815135394268,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 0,
+   "SW_CruiseEnable": 1,
+   "SW_LaneDepartureWarning": 1,
+   "SW_Horn": 0
+  },
+  "data": "000000008b068801"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 1,
+   "SW_Info": 1,
+   "SW_Next": 0,
+   "SW_VolumeDown": 0.44352922192864985,
+   "SW_Mode": 0,
+   "SW_VolumeUp": 0.5,
+   "SW_Previous": 0,
+   "SW_PhoneCall": 1,
+   "SW_PhoneHangup": 1,
+   "SW_Voice": 0.34300916797176817,
+   "SW_CruiseDistance": 0,
+   "SW_CruiseLimit": 0.5,
+   "SW_CruiseCancel": 0,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 0,
+   "SW_CruiseEnable": 1,
+   "SW_LaneDepartureWarning": 0.769541489367096,
+   "SW_Horn": 0
+  },
+  "data": "0000000003038001"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0,
+   "SW_Info": 0,
+   "SW_Next": 0.5,
+   "SW_VolumeDown": 0,
+   "SW_Mode": 1,
+   "SW_VolumeUp": 0.25698395169250554,
+   "SW_Previous": 0.5,
+   "SW_PhoneCall": 1,
+   "SW_PhoneHangup": 0.6152099519797649,
+   "SW_Voice": 0,
+   "SW_CruiseDistance": 1,
+   "SW_CruiseLimit": 1,
+   "SW_CruiseCancel": 0.6396490977964433,
+   "SW_CruiseSet": 0.8763436722889616,
+   "SW_CruiseResume": 1,
+   "SW_CruiseEnable": 0,
+   "SW_LaneDepartureWarning": 1,
+   "SW_Horn": 0.4041117087654603
+  },
+  "data": "0000000020035b01"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0,
+   "SW_Info": 0,
+   "SW_Next": 1,
+   "SW_VolumeDown": 0,
+   "SW_Mode": 0,
+   "SW_VolumeUp": 1,
+   "SW_Previous": 1,
+   "SW_PhoneCall": 0.5,
+   "SW_PhoneHangup": 0.5001772059183854,
+   "SW_Voice": 0.6868939384810528,
+   "SW_CruiseDistance": 0.4980996574215458,
+   "SW_CruiseLimit": 0,
+   "SW_CruiseCancel": 1,
+   "SW_CruiseSet": 1,
+   "SW_CruiseResume": 0.3980773009419316,
+   "SW_CruiseEnable": 0.5,
+   "SW_LaneDepartureWarning": 0,
+   "SW_Horn": 1
+  },
+  "data": "00000000c8061880"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0,
+   "SW_Info": 0,
+   "SW_Next": 0.5,
+   "SW_VolumeDown": 0.5,
+   "SW_Mode": 1,
+   "SW_VolumeUp": 1,
+   "SW_Previous": 0.5582885576111295,
+   "SW_PhoneCall": 0.5036682636018132,
+   "SW_PhoneHangup": 0,
+   "SW_Voice": 1,
+   "SW_CruiseDistance": 1,
+   "SW_CruiseLimit": 0.972800129468172,
+   "SW_CruiseCancel": 1,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 1,
+   "SW_CruiseEnable": 1,
+   "SW_LaneDepartureWarning": 0.5,
+   "SW_Horn": 0.2867269524642665
+  },
+  "data": "00000000e005cb00"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0.5,
+   "SW_Info": 1,
+   "SW_Next": 1,
+   "SW_VolumeDown": 0.5,
+   "SW_Mode": 0.6624301904808082,
+   "SW_VolumeUp": 0.5,
+   "SW_Previous": 0,
+   "SW_PhoneCall": 1,
+   "SW_PhoneHangup": 1,
+   "SW_Voice": 0.07860433062204875,
+   "SW_CruiseDistance": 0.14084810535781966,
+   "SW_CruiseLimit": 0.5,
+   "SW_CruiseCancel": 0.5,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 0,
+   "SW_CruiseEnable": 0.5,
+   "SW_LaneDepartureWarning": 0.2341798721216758,
+   "SW_Horn": 1
+  },
+  "data": "000000002a030080"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0.13557291008090022,
+   "SW_Info": 0,
+   "SW_Next": 0,
+   "SW_VolumeDown": 1,
+   "SW_Mode": 0,
+   "SW_VolumeUp": 1,
+   "SW_Previous": 0.026643339802858934,
+   "SW_PhoneCall": 0.7778888927189743,
+   "SW_PhoneHangup": 1,
+   "SW_Voice": 0.5,
+   "SW_CruiseDistance": 0,
+   "SW_CruiseLimit": 0.5,
+   "SW_CruiseCancel": 0.3034804341138737,
+   "SW_CruiseSet": 0.5,
+   "SW_CruiseResume": 1,
+   "SW_CruiseEnable": 0,
+   "SW_LaneDepartureWarning": 1,
+   "SW_Horn": 1
+  },
+  "data": "0000000050034081"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 1,
+   "SW_Info": 1,
+   "SW_Next": 0.5,
+   "SW_VolumeDown": 0.5,
+   "SW_Mode": 0.35911979659793203,
+   "SW_VolumeUp": 0,
+   "SW_Previous": 0.5,
+   "SW_PhoneCall": 0.5,
+   "SW_PhoneHangup": 1,
+   "SW_Voice": 0.5,
+   "SW_CruiseDistance": 1,
+   "SW_CruiseLimit": 0.8943561082449516,
+   "SW_CruiseCancel": 0.5,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 0,
+   "SW_CruiseEnable": 0.691028481163993,
+   "SW_LaneDepartureWarning": 0,
+   "SW_Horn": 1
+  },
+  "data": "0000000003028380"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0.5,
+   "SW_Info": 0.5,
+   "SW_Next": 1,
+   "SW_VolumeDown": 0.5,
+   "SW_Mode": 0.8319259784126933,
+   "SW_VolumeUp": 0,
+   "SW_Previous": 1,
+   "SW_PhoneCall": 1,
+   "SW_PhoneHangup": 1,
+   "SW_Voice": 0,
+   "SW_CruiseDistance": 0.633440924809069,
+   "SW_CruiseLimit": 0.8125358949680777,
+   "SW_CruiseCancel": 1,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 0,
+   "SW_CruiseEnable": 0,
+   "SW_LaneDepartureWarning": 1,
+   "SW_Horn": 1
+  },
+  "data": "00000000a8030b81"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0.5,
+   "SW_Info": 0,
+   "SW_Next": 0.5157082438665272,
+   "SW_VolumeDown": 0.5,
+   "SW_Mode": 0.2603208515479476,
+   "SW_VolumeUp": 0.5,
+   "SW_Previous": 0,
+   "SW_PhoneCall": 1,
+   "SW_PhoneHangup": 0.7745573854270114,
+   "SW_Voice": 0.27317731959711067,
+   "SW_CruiseDistance": 0.6476749988390379,
+   "SW_CruiseLimit": 1,
+   "SW_CruiseCancel": 0.6250356670290289,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 0,
+   "SW_CruiseEnable": 1,
+   "SW_LaneDepartureWarning": 1,
+   "SW_Horn": 0
+  },
+  "data": "0000000008038b01"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 1,
+   "SW_Info": 0.6804469001744353,
+   "SW_Next": 1,
+   "SW_VolumeDown": 0.1098924484701923,
+   "SW_Mode": 0.026189947102650213,
+   "SW_VolumeUp": 0.5,
+   "SW_Previous": 0,
+   "SW_PhoneCall": 0,
+   "SW_PhoneHangup": 1,
+   "SW_Voice": 0,
+   "SW_CruiseDistance": 0.5,
+   "SW_CruiseLimit": 1,
+   "SW_CruiseCancel": 1,
+   "SW_CruiseSet": 0.36197321011059047,
+   "SW_CruiseResume": 1,
+   "SW_CruiseEnable": 0.5,
+   "SW_LaneDepartureWarning": 0.0017398914221684603,
+   "SW_Horn": 0
+  },
+  "data": "000000000b024a00"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 1,
+   "SW_Info": 0,
+   "SW_Next": 1,
+   "SW_VolumeDown": 1,
+   "SW_Mode": 0.5,
+   "SW_VolumeUp": 1,
+   "SW_Previous": 0.5,
+   "SW_PhoneCall": 1,
+   "SW_PhoneHangup": 0.4935094001615582,
+   "SW_Voice": 0.5,
+   "SW_CruiseDistance": 0.5,
+   "SW_CruiseLimit": 0.7706258285099916,
+   "SW_CruiseCancel": 0.6694568453299337,
+   "SW_CruiseSet": 0.9571225556147794,
+   "SW_CruiseResume": 1,
+   "SW_CruiseEnable": 1,
+   "SW_LaneDepartureWarning": 0,
+   "SW_Horn": 0.008592623152080425
+  },
+  "data": "000000005901da00"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0,
+   "SW_Info": 0.5,
+   "SW_Next": 0,
+   "SW_VolumeDown": 0.5,
+   "SW_Mode": 0,
+   "SW_VolumeUp": 1,
+   "SW_Previous": 0.3462300339030152,
+   "SW_PhoneCall": 0.19122230767730475,
+   "SW_PhoneHangup": 1,
+   "SW_Voice": 0,
+   "SW_CruiseDistance": 0.40219886939425753,
+   "SW_CruiseLimit": 1,
+   "SW_CruiseCancel": 0,
+   "SW_CruiseSet": 0.24903587386236536,
+   "SW_CruiseResume": 1,
+   "SW_CruiseEnable": 0.866831192198495,
+   "SW_LaneDepartureWarning": 1,
+   "SW_Horn": 0.5
+  },
+  "data": "000000004002c201"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 1,
+   "SW_Info": 0,
+   "SW_Next": 0.052337354445397666,
+   "SW_VolumeDown": 1,
+   "SW_Mode": 0.5,
+   "SW_VolumeUp": 0.5,
+   "SW_Previous": 0.6212445542834663,
+   "SW_PhoneCall": 0,
+   "SW_PhoneHangup": 0,
+   "SW_Voice": 1,
+   "SW_CruiseDistance": 0,
+   "SW_CruiseLimit": 0.7011784995607337,
+   "SW_CruiseCancel": 0.3752513669811528,
+   "SW_CruiseSet": 0.2160594967838535,
+   "SW_CruiseResume": 0.5,
+   "SW_CruiseEnable": 0,
+   "SW_LaneDepartureWarning": 0,
+   "SW_Horn": 0.5
+  },
+  "data": "0000000091040200"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 1,
+   "SW_Info": 0.5,
+   "SW_Next": 0.3958504432938441,
+   "SW_VolumeDown": 0.9601120056093655,
+   "SW_Mode": 0,
+   "SW_VolumeUp": 1,
+   "SW_Previous": 0,
+   "SW_PhoneCall": 0,
+   "SW_PhoneHangup": 0,
+   "SW_Voice": 0.5304588490644991,
+   "SW_CruiseDistance": 0.5,
+   "SW_CruiseLimit": 0.5,
+   "SW_CruiseCancel": 0,
+   "SW_CruiseSet": 1,
+   "SW_CruiseResume": 1,
+   "SW_CruiseEnable": 0.5603550482478252,
+   "SW_LaneDepartureWarning": 0.5,
+   "SW_Horn": 1
+  },
+  "data": "000000005104d080"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0.7263036317754704,
+   "SW_Info": 1,
+   "SW_Next": 0.0675699952441643,
+   "SW_VolumeDown": 0,
+   "SW_Mode": 0.2633515475616922,
+   "SW_VolumeUp": 0,
+   "SW_Previous": 0.5,
+   "SW_PhoneCall": 0.6188068861887338,
+   "SW_PhoneHangup": 0.5340277270732706,
+   "SW_Voice": 0.06399029440944892,
+   "SW_CruiseDistance": 0.6641350268480418,
+   "SW_CruiseLimit": 0,
+   "SW_CruiseCancel": 1,
+   "SW_CruiseSet": 0.5,
+   "SW_CruiseResume": 1,
+   "SW_CruiseEnable": 1,
+   "SW_LaneDepartureWarning": 1,
+   "SW_Horn": 1
+  },
+  "data": "000000000303c981"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0.08069079178428229,
+   "SW_Info": 0,
+   "SW_Next": 0.5147669137659142,
+   "SW_VolumeDown": 0.5,
+   "SW_Mode": 0.9942900697877592,
+   "SW_VolumeUp": 0.11868380657136124,
+   "SW_Previous": 0,
+   "SW_PhoneCall": 0.5,
+   "SW_PhoneHangup": 0,
+   "SW_Voice": 1,
+   "SW_CruiseDistance": 0,
+   "SW_CruiseLimit": 0.722024613600156,
+   "SW_CruiseCancel": 0.5,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 0.7864885815547532,
+   "SW_CruiseEnable": 1,
+   "SW_LaneDepartureWarning": 0,
+   "SW_Horn": 0.4280342364109825
+  },
+  "data": "000000002804c200"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0.5,
+   "SW_Info": 0,
+   "SW_Next": 0.18260512754968283,
+   "SW_VolumeDown": 0,
+   "SW_Mode": 1,
+   "SW_VolumeUp": 0.5384857348058003,
+   "SW_Previous": 1,
+   "SW_PhoneCall": 0.4315437327286388,
+   "SW_PhoneHangup": 0.8644899077734562,
+   "SW_Voice": 0.5763602651134371,
+   "SW_CruiseDistance": 0.6043314235060128,
+   "SW_CruiseLimit": 0,
+   "SW_CruiseCancel": 0,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 1,
+   "SW_CruiseEnable": 0,
+   "SW_LaneDepartureWarning": 1,
+   "SW_Horn": 0.8973941414148249
+  },
+  "data": "00000000e0064181"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0.5,
+   "SW_Info": 0,
+   "SW_Next": 1,
+   "SW_VolumeDown": 0,
+   "SW_Mode": 0.42699924659663835,
+   "SW_VolumeUp": 0,
+   "SW_Previous": 0.5114696541154266,
+   "SW_PhoneCall": 0,
+   "SW_PhoneHangup": 0,
+   "SW_Voice": 0,
+   "SW_CruiseDistance": 1,
+   "SW_CruiseLimit": 0,
+   "SW_CruiseCancel": 0.5,
+   "SW_CruiseSet": 0.5853063004278806,
+   "SW_CruiseResume": 0,
+   "SW_CruiseEnable": 0.5,
+   "SW_LaneDepartureWarning": 0,
+   "SW_Horn": 0
+  },
+  "data": "0000000088001100"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 1,
+   "SW_Info": 1,
+   "SW_Next": 1,
+   "SW_VolumeDown": 0.2819577001685616,
+   "SW_Mode": 1,
+   "SW_VolumeUp": 0.788079447114149,
+   "SW_Previous": 0.005275422004888508,
+   "SW_PhoneCall": 1,
+   "SW_PhoneHangup": 0,
+   "SW_Voice": 0.6571206594388088,
+   "SW_CruiseDistance": 1,
+   "SW_CruiseLimit": 0.2952341919802034,
+   "SW_CruiseCancel": 0.8910024966852742,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 0.17017187222828145,
+   "SW_CruiseEnable": 0,
+   "SW_LaneDepartureWarning": 0.9437695748525378,
+   "SW_Horn": 1
+  },
+  "data": "000000006b050981"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0,
+   "SW_Info": 1,
+   "SW_Next": 0.5893671326291555,
+   "SW_VolumeDown": 0.9188079032232805,
+   "SW_Mode": 0.2832403058506223,
+   "SW_VolumeUp": 0.5,
+   "SW_Previous": 1,
+   "SW_PhoneCall": 0.7085267274719635,
+   "SW_PhoneHangup": 0.23280665653757848,
+   "SW_Voice": 0.3035329906503853,
+   "SW_CruiseDistance": 0.1824095284245445,
+   "SW_CruiseLimit": 1,
+   "SW_CruiseCancel": 1,
+   "SW_CruiseSet": 0,
+   "SW_CruiseResume": 0,
+   "SW_CruiseEnable": 0.00653556355521423,
+   "SW_LaneDepartureWarning": 0.7436781494972454,
+   "SW_Horn": 1
+  },
+  "data": "000000009a010a81"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0.9016218810360366,
+   "SW_Info": 1,
+   "SW_Next": 0.40786642906041626,
+   "SW_VolumeDown": 1,
+   "SW_Mode": 0.5,
+   "SW_VolumeUp": 0.6486779890636829,
+   "SW_Previous": 0.27624364634630794,
+   "SW_PhoneCall": 1,
+   "SW_PhoneHangup": 0.5,
+   "SW_Voice": 0,
+   "SW_CruiseDistance": 1,
+   "SW_CruiseLimit": 1,
+   "SW_CruiseCancel": 0.676273044683194,
+   "SW_CruiseSet": 1,
+   "SW_CruiseResume": 0,
+   "SW_CruiseEnable": 1,
+   "SW_LaneDepartureWarning": 0.5,
+   "SW_Horn": 1
+  },
+  "data": "0000000053019b80"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "Steering_Wheel",
+  "values": {
+   "SW_VolumeMute": 0.5,
+   "SW_Info": 0,
+   "SW_Next": 0.36743155054972776,
+   "SW_VolumeDown": 1,
+   "SW_Mode": 0,
+   "SW_VolumeUp": 1,
+   "SW_Previous": 0.975150692257751,
+   "SW_PhoneCall": 0.5862729791403063,
+   "SW_PhoneHangup": 1,
+   "SW_Voice": 1,
+   "SW_CruiseDistance": 1,
+   "SW_CruiseLimit": 0,
+   "SW_CruiseCancel": 0.9508115812279947,
+   "SW_CruiseSet": 1,
+   "SW_CruiseResume": 0,
+   "SW_CruiseEnable": 0,
+   "SW_LaneDepartureWarning": 0,
+   "SW_Horn": 1
+  },
+  "data": "00000000d0071980"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 1,
+   "RearRightDoor": 0.3075209492070823,
+   "FrontRightDoor": 0.5,
+   "FrontLeftDoor": 1,
+   "RightSeatBelt": 1,
+   "LeftSeatBelt": 0.8803163351154035
+  },
+  "data": "9030000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 1,
+   "RearRightDoor": 0.858008768175691,
+   "FrontRightDoor": 0,
+   "FrontLeftDoor": 0.4574987753842501,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 1
+  },
+  "data": "c010000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0.4316804809837741,
+   "RearRightDoor": 0.39982578170163896,
+   "FrontRightDoor": 0,
+   "FrontLeftDoor": 0.5677285550787747,
+   "RightSeatBelt": 0.5,
+   "LeftSeatBelt": 0
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0.7706200690844043,
+   "RearRightDoor": 0.4789331625842592,
+   "FrontRightDoor": 1,
+   "FrontLeftDoor": 0.3744539876621312,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 0.5
+  },
+  "data": "a000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0.8879539958697781,
+   "RearRightDoor": 0.06946904482262795,
+   "FrontRightDoor": 0.5798811822675657,
+   "FrontLeftDoor": 0.33150283987169715,
+   "RightSeatBelt": 0.19034956975497208,
+   "LeftSeatBelt": 0
+  },
+  "data": "a000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 1,
+   "RearRightDoor": 0,
+   "FrontRightDoor": 0.27148926236135895,
+   "FrontLeftDoor": 0.5,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 0.5500006376099744
+  },
+  "data": "8010000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 1,
+   "RearRightDoor": 0.6231760825503565,
+   "FrontRightDoor": 0.5,
+   "FrontLeftDoor": 0.20087151095413702,
+   "RightSeatBelt": 0.6090880711439421,
+   "LeftSeatBelt": 1
+  },
+  "data": "c030000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0,
+   "RearRightDoor": 0,
+   "FrontRightDoor": 1,
+   "FrontLeftDoor": 1,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 0
+  },
+  "data": "3000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 1,
+   "RearRightDoor": 0,
+   "FrontRightDoor": 1,
+   "FrontLeftDoor": 0.5,
+   "RightSeatBelt": 0.5,
+   "LeftSeatBelt": 1
+  },
+  "data": "a010000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0,
+   "RearRightDoor": 1,
+   "FrontRightDoor": 0,
+   "FrontLeftDoor": 0,
+   "RightSeatBelt": 0.6148906153353811,
+   "LeftSeatBelt": 0.9978695885281073
+  },
+  "data": "4030000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0,
+   "RearRightDoor": 0.49430967418322924,
+   "FrontRightDoor": 0.11591319766926145,
+   "FrontLeftDoor": 0,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0.010555369685385174,
+   "RearRightDoor": 1,
+   "FrontRightDoor": 0.8668586823570649,
+   "FrontLeftDoor": 0,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 0.6561052833686073
+  },
+  "data": "6010000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0,
+   "RearRightDoor": 0.5,
+   "FrontRightDoor": 0.6683095655896375,
+   "FrontLeftDoor": 0.554246465112058,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 1
+  },
+  "data": "3010000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0,
+   "RearRightDoor": 0,
+   "FrontRightDoor": 0.5,
+   "FrontLeftDoor": 1,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 0
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0.32460314184254413,
+   "RearRightDoor": 1,
+   "FrontRightDoor": 1,
+   "FrontLeftDoor": 0.8236992531605143,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 0.9696991446357922
+  },
+  "data": "7010000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 1,
+   "RearRightDoor": 1,
+   "FrontRightDoor": 0.5,
+   "FrontLeftDoor": 0.6165002224813461,
+   "RightSeatBelt": 0.5,
+   "LeftSeatBelt": 1
+  },
+  "data": "d010000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 1,
+   "RearRightDoor": 1,
+   "FrontRightDoor": 1,
+   "FrontLeftDoor": 0.42068018271677654,
+   "RightSeatBelt": 0.12579759934485069,
+   "LeftSeatBelt": 0.27817719491176707
+  },
+  "data": "e000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 1,
+   "RearRightDoor": 1,
+   "FrontRightDoor": 1,
+   "FrontLeftDoor": 1,
+   "RightSeatBelt": 0.4194880459680399,
+   "LeftSeatBelt": 0
+  },
+  "data": "f000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0,
+   "RearRightDoor": 0.5,
+   "FrontRightDoor": 0,
+   "FrontLeftDoor": 0.5,
+   "RightSeatBelt": 0.7780583346653949,
+   "LeftSeatBelt": 0.2181151721554101
+  },
+  "data": "0020000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0,
+   "RearRightDoor": 0.8119412279202635,
+   "FrontRightDoor": 0.5,
+   "FrontLeftDoor": 0,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 0.5
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 1,
+   "RearRightDoor": 0,
+   "FrontRightDoor": 1,
+   "FrontLeftDoor": 0.5,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 0
+  },
+  "data": "a000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0.5,
+   "RearRightDoor": 0,
+   "FrontRightDoor": 0.5,
+   "FrontLeftDoor": 0.7405466873362039,
+   "RightSeatBelt": 1,
+   "LeftSeatBelt": 1
+  },
+  "data": "1030000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0.4409398732888692,
+   "RearRightDoor": 0.5,
+   "FrontRightDoor": 1,
+   "FrontLeftDoor": 0.763306409363464,
+   "RightSeatBelt": 1,
+   "LeftSeatBelt": 0
+  },
+  "data": "3020000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 1,
+   "RearRightDoor": 0.5,
+   "FrontRightDoor": 0.5,
+   "FrontLeftDoor": 0.9782872910386786,
+   "RightSeatBelt": 0.5,
+   "LeftSeatBelt": 0
+  },
+  "data": "9000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status",
+  "values": {
+   "RearLeftDoor": 0.5,
+   "RearRightDoor": 0,
+   "FrontRightDoor": 0,
+   "FrontLeftDoor": 0.5,
+   "RightSeatBelt": 0,
+   "LeftSeatBelt": 1
+  },
+  "data": "0010000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 1
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 1
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 1
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0.9363169789445854
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0.7669821901141202
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0.5
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 1
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0.4364532888245646
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 1
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 1
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0.5
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 1
+  },
+  "data": "1000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0.5
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "BCM_Status2",
+  "values": {
+   "ImmobilizerFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0.18406959752153862,
+   "EV_ShiftPosition": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0,
+   "EV_ShiftPosition": 0.8641333662511002
+  },
+  "data": "0004000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 1
+  },
+  "data": "0204000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0.5,
+   "EV_ShiftPosition": 3.4923801695944467
+  },
+  "data": "000c000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 7
+  },
+  "data": "021c000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 7
+  },
+  "data": "021c000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 7
+  },
+  "data": "021c000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0.48006565001827917,
+   "EV_ShiftPosition": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 5.801556870788629
+  },
+  "data": "0218000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 3.5
+  },
+  "data": "0210000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0,
+   "EV_ShiftPosition": 2.69698526275723
+  },
+  "data": "000c000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0,
+   "EV_ShiftPosition": 1
+  },
+  "data": "0004000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0.7960966167310238,
+   "EV_ShiftPosition": 1
+  },
+  "data": "0204000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 3.5
+  },
+  "data": "0210000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0,
+   "EV_ShiftPosition": 1.1842377896973106
+  },
+  "data": "0004000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 3.5
+  },
+  "data": "0210000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0,
+   "EV_ShiftPosition": 0.5199396365116135
+  },
+  "data": "0004000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0.37825732518459454,
+   "EV_ShiftPosition": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0.5,
+   "EV_ShiftPosition": 3.5
+  },
+  "data": "0010000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 3.5
+  },
+  "data": "0210000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 0
+  },
+  "data": "0200000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 1,
+   "EV_ShiftPosition": 3.260257098283114
+  },
+  "data": "020c000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0.5,
+   "EV_ShiftPosition": 1.3193685600294403
+  },
+  "data": "0004000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0.25555851027152865,
+   "EV_ShiftPosition": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EV_Powertrain",
+  "values": {
+   "EV_MotorFaultLamp": 0,
+   "EV_ShiftPosition": 4.786869406354501
+  },
+  "data": "0014000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 1,
+   "EspOffLamp": 0,
+   "AbsFaultLamp": 1
+  },
+  "data": "4000000800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 1,
+   "EspOffLamp": 0.5,
+   "AbsFaultLamp": 0.7348634934654237
+  },
+  "data": "4000000800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.5,
+   "EspOffLamp": 1,
+   "AbsFaultLamp": 0.5
+  },
+  "data": "0000008000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.12959539861947866,
+   "EspOffLamp": 1,
+   "AbsFaultLamp": 0.5
+  },
+  "data": "0000008000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.7953936880992694,
+   "EspOffLamp": 1,
+   "AbsFaultLamp": 1
+  },
+  "data": "4000008800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.3069943905593451,
+   "EspOffLamp": 0.5064153426888229,
+   "AbsFaultLamp": 0.10621889444809784
+  },
+  "data": "0000008000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0,
+   "EspOffLamp": 0.13760306129527744,
+   "AbsFaultLamp": 1
+  },
+  "data": "0000000800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0,
+   "EspOffLamp": 1,
+   "AbsFaultLamp": 0.5
+  },
+  "data": "0000008000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.3342685714453675,
+   "EspOffLamp": 0.12451137159285441,
+   "AbsFaultLamp": 0.23228800676242056
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0,
+   "EspOffLamp": 0,
+   "AbsFaultLamp": 1
+  },
+  "data": "0000000800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.4522824465165429,
+   "EspOffLamp": 0.5,
+   "AbsFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.5,
+   "EspOffLamp": 1,
+   "AbsFaultLamp": 0.2672922712104904
+  },
+  "data": "0000008000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0,
+   "EspOffLamp": 0.5,
+   "AbsFaultLamp": 1
+  },
+  "data": "0000000800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.5,
+   "EspOffLamp": 0,
+   "AbsFaultLamp": 1
+  },
+  "data": "0000000800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0,
+   "EspOffLamp": 0.23652454787988297,
+   "AbsFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 1,
+   "EspOffLamp": 0.09466732811230394,
+   "AbsFaultLamp": 0.5
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.056568441870347375,
+   "EspOffLamp": 0.7186003744302527,
+   "AbsFaultLamp": 0
+  },
+  "data": "0000008000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.5,
+   "EspOffLamp": 1,
+   "AbsFaultLamp": 0.12514982625959292
+  },
+  "data": "0000008000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.5,
+   "EspOffLamp": 0,
+   "AbsFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.668747036160393,
+   "EspOffLamp": 0.9412612224546796,
+   "AbsFaultLamp": 0
+  },
+  "data": "4000008000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.09317781907438794,
+   "EspOffLamp": 0,
+   "AbsFaultLamp": 0.740986849917305
+  },
+  "data": "0000000800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0,
+   "EspOffLamp": 0,
+   "AbsFaultLamp": 0.5
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0.51742219258538,
+   "EspOffLamp": 1,
+   "AbsFaultLamp": 1
+  },
+  "data": "4000008800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 0,
+   "EspOffLamp": 0.30506404460500025,
+   "AbsFaultLamp": 1
+  },
+  "data": "0000000800000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "ESP",
+  "values": {
+   "EspActLamp": 1,
+   "EspOffLamp": 0,
+   "AbsFaultLamp": 0.5
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.5343257258325197
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.7661794325550897
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 1
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.5699210109540853
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 1
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.5
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 1
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.535443491227929
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.7273125854755791
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.6998653315300246
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 1
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.42673795919326385
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.8096798570923708
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.6368911652270506
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 1
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.4812791823357708
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.5882161057991855
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.8681517573968279
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.8833437362983299
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 0.009437024578282549
+  },
+  "data": "0000000000000000"
+ },
+ {
+  "dbc": "agl-vcar.dbc",
+  "message": "EPS_STATUS",
+  "values": {
+   "EpsFaultLamp": 1
+  },
+  "data": "4000000000000000"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -1034.0,
+   "LeUnsigned16": 190.48467502067933,
+   "LeBit": 0.43818215547207673,
+   "BeSigned10": 0,
+   "BeUnsigned5": 0,
+   "LeSmall": 1
+  },
+  "data": "008080a604fb0000"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -1034.0,
+   "LeUnsigned16": 194.0111926228384,
+   "LeBit": 1,
+   "BeSigned10": 77.57913950902892,
+   "BeUnsigned5": 31,
+   "LeSmall": 1
+  },
+  "data": "008090bc1448be00"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -10.25,
+   "LeUnsigned16": 0,
+   "LeBit": 0.5,
+   "BeSigned10": 132.75,
+   "BeUnsigned5": 15.5,
+   "LeSmall": 0
+  },
+  "data": "00000000007fe000"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 0,
+   "LeUnsigned16": 1,
+   "LeBit": 0.04704312981642822,
+   "BeSigned10": 4.875,
+   "BeUnsigned5": 28.484120164063118,
+   "LeSmall": 190
+  },
+  "data": "40014006000038fc"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 991.2286323505016,
+   "LeUnsigned16": 208.20768270642824,
+   "LeBit": 0.38448495994142506,
+   "BeSigned10": 27.09085083165212,
+   "BeUnsigned5": 0,
+   "LeSmall": 190
+  },
+  "data": "207d5015051600fc"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -548.2427140985801,
+   "LeUnsigned16": 498.6475625649032,
+   "LeBit": 0,
+   "BeSigned10": 1,
+   "BeUnsigned5": 1,
+   "LeSmall": 95.5
+  },
+  "data": "c0bc902c0cfc0280"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 895.9686430711188,
+   "LeUnsigned16": 327.675,
+   "LeBit": 0,
+   "BeSigned10": -123.0,
+   "BeUnsigned5": 0,
+   "LeSmall": 0
+  },
+  "data": "4071000008800000"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -1034.0,
+   "LeUnsigned16": 436.7679050818438,
+   "LeBit": 0.5,
+   "BeSigned10": 1,
+   "BeUnsigned5": 1,
+   "LeSmall": 83.08770792432016
+  },
+  "data": "0080d0a90afc026c"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 1013.5,
+   "LeUnsigned16": 0,
+   "LeBit": 0.1399239359447224,
+   "BeSigned10": 1,
+   "BeUnsigned5": 1,
+   "LeSmall": 1
+  },
+  "data": "f07f000000fc0200"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -10.25,
+   "LeUnsigned16": 361.762379342015,
+   "LeBit": 0,
+   "BeSigned10": -123.0,
+   "BeUnsigned5": 12.401362677881192,
+   "LeSmall": 34.994043262071976
+  },
+  "data": "000000d50880182c"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 1,
+   "LeUnsigned16": 1,
+   "LeBit": 0,
+   "BeSigned10": -123.0,
+   "BeUnsigned5": 1,
+   "LeSmall": 0
+  },
+  "data": "6001400600800200"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 685.6192401301421,
+   "LeUnsigned16": 446.84720247201574,
+   "LeBit": 1,
+   "BeSigned10": -7.67724110016087,
+   "BeUnsigned5": 31,
+   "LeSmall": 95.5
+  },
+  "data": "f056d0e81af37e80"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 999.4045855198249,
+   "LeUnsigned16": 0,
+   "LeBit": 0.6499947867423301,
+   "BeSigned10": 0,
+   "BeUnsigned5": 0,
+   "LeSmall": 190
+  },
+  "data": "307e000010fb00fc"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -824.2672790337375,
+   "LeUnsigned16": 0,
+   "LeBit": 0,
+   "BeSigned10": 4.875,
+   "BeUnsigned5": 31,
+   "LeSmall": 1
+  },
+  "data": "309a000000003e00"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -1034.0,
+   "LeUnsigned16": 0,
+   "LeBit": 0.0924505690638382,
+   "BeSigned10": 0,
+   "BeUnsigned5": 0,
+   "LeSmall": 91.23403020123257
+  },
+  "data": "0080000000fb0078"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 0,
+   "LeUnsigned16": 447.3057449987013,
+   "LeBit": 1,
+   "BeSigned10": -123.0,
+   "BeUnsigned5": 23.341135033525603,
+   "LeSmall": 181.5221787455512
+  },
+  "data": "4001b0eb1a802ef0"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 1,
+   "LeUnsigned16": 271.1335651197063,
+   "LeBit": 0.32976426878725096,
+   "BeSigned10": 4.875,
+   "BeUnsigned5": 1,
+   "LeSmall": 173.2747927318312
+  },
+  "data": "6001909e060002e4"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -804.8603821758282,
+   "LeUnsigned16": 115.95705750257274,
+   "LeBit": 0.7353271324940694,
+   "BeSigned10": 1,
+   "BeUnsigned5": 31,
+   "LeSmall": 1
+  },
+  "data": "a09cc0d412fc3e00"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -955.5026651155441,
+   "LeUnsigned16": 327.675,
+   "LeBit": 0.4241574453635538,
+   "BeSigned10": 116.53719186150803,
+   "BeUnsigned5": 14.398075809056438,
+   "LeSmall": 0
+  },
+  "data": "d0890000086f9c00"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 21.491580019717958,
+   "LeUnsigned16": 0,
+   "LeBit": 1,
+   "BeSigned10": -123.0,
+   "BeUnsigned5": 0,
+   "LeSmall": 1
+  },
+  "data": "f003000010800000"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -454.9845379090923,
+   "LeUnsigned16": 0,
+   "LeBit": 0.5,
+   "BeSigned10": 1,
+   "BeUnsigned5": 15.5,
+   "LeSmall": 1
+  },
+  "data": "60c8000000fc2000"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 1,
+   "LeUnsigned16": 16.178749306899306,
+   "LeBit": 1,
+   "BeSigned10": 1,
+   "BeUnsigned5": 31,
+   "LeSmall": 1
+  },
+  "data": "6001206510fc3e00"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 0,
+   "LeUnsigned16": 1,
+   "LeBit": 0.19185112792467707,
+   "BeSigned10": -107.53584256242311,
+   "BeUnsigned5": 15.5,
+   "LeSmall": 5.332111761961065
+  },
+  "data": "40014006008fa004"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": 772.4593919265744,
+   "LeUnsigned16": 343.80187181053225,
+   "LeBit": 0.5,
+   "BeSigned10": 1,
+   "BeUnsigned5": 31,
+   "LeSmall": 0
+  },
+  "data": "d061c06408fc3e00"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Mixed",
+  "values": {
+   "LeSigned12": -10.25,
+   "LeUnsigned16": 203.67350874604196,
+   "LeBit": 0,
+   "BeSigned10": 4.875,
+   "BeUnsigned5": 0,
+   "LeSmall": 1
+  },
+  "data": "0000f0f804000000"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 838857.75,
+   "LeByte": 1
+  },
+  "data": "80000001"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1,
+   "LeByte": 0
+  },
+  "data": "00002800"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1,
+   "LeByte": -51.613951883584704
+  },
+  "data": "000028cc"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 838857.75,
+   "LeByte": -0.5
+  },
+  "data": "80000000"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 838857.75,
+   "LeByte": -0.5
+  },
+  "data": "80000000"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": -3,
+   "LeByte": -61.475989273116
+  },
+  "data": "000000c3"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 0,
+   "LeByte": -17.964006230394304
+  },
+  "data": "00001eee"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1165886.837509529,
+   "LeByte": -0.5
+  },
+  "data": "b1e69200"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1677718.5,
+   "LeByte": -0.5
+  },
+  "data": "ffffff00"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 914028.1094869298,
+   "LeByte": 7.430499711915218
+  },
+  "data": "8b785707"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 0,
+   "LeByte": -128
+  },
+  "data": "00001e80"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1,
+   "LeByte": 1
+  },
+  "data": "00002801"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": -3,
+   "LeByte": 1
+  },
+  "data": "00000001"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1164567.1017860977,
+   "LeByte": 0
+  },
+  "data": "b1b30500"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1,
+   "LeByte": -106.05615809191117
+  },
+  "data": "00002896"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1488988.8979518954,
+   "LeByte": 1
+  },
+  "data": "e333bf01"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1677718.5,
+   "LeByte": -48.84936035408195
+  },
+  "data": "ffffffcf"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": -3,
+   "LeByte": 127
+  },
+  "data": "0000007f"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1648842.0032933787,
+   "LeByte": -16.0944629326151
+  },
+  "data": "fb9802f0"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1515050.5363141894,
+   "LeByte": 0
+  },
+  "data": "e72dc700"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1677718.5,
+   "LeByte": -0.5
+  },
+  "data": "ffffff00"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 47970.51684095873,
+   "LeByte": 0
+  },
+  "data": "0751f700"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 1111483.665082524,
+   "LeByte": 0
+  },
+  "data": "a9997300"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": -3,
+   "LeByte": 33.676427825540316
+  },
+  "data": "00000022"
+ },
+ {
+  "dbc": "synthetic.dbc",
+  "message": "Wide",
+  "values": {
+   "BeWide": 460426.07716579054,
+   "LeByte": -128
+  },
+  "data": "46418380"
+ }
+]

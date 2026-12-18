@@ -1,0 +1,889 @@
+[
+ {
+  "line": {
+   "speed": 52.0,
+   "rpm": 2300,
+   "gear": 3,
+   "left": false,
+   "right": false,
+   "hazard": false,
+   "fuel": 69,
+   "range": 297,
+   "lat": -6.1754,
+   "lon": 106.8272,
+   "heading": 90,
+   "outside": 31,
+   "inside": 24,
+   "tyres": [
+    222,
+    218,
+    219,
+    224
+   ],
+   "locks": [
+    false,
+    true
+   ]
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Speed",
+    "type": "float",
+    "value": "52.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.CombustionEngine.Speed",
+    "type": "int",
+    "value": 2300
+   },
+   {
+    "name": "Vehicle.Powertrain.Transmission.SelectedGear",
+    "type": "int",
+    "value": 3
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Left.IsSignaling",
+    "type": "bool",
+    "value": false
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Right.IsSignaling",
+    "type": "bool",
+    "value": false
+   },
+   {
+    "name": "Vehicle.Body.Lights.Hazard.IsSignaling",
+    "type": "bool",
+    "value": false
+   },
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.RelativeLevel",
+    "type": "int",
+    "value": 69
+   },
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.Range",
+    "type": "int",
+    "value": 297000
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current",
+    "type": "float",
+    "value": "69.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.Range",
+    "type": "int",
+    "value": 297000
+   },
+   {
+    "name": "Vehicle.Exterior.AirTemperature",
+    "type": "float",
+    "value": "31.0"
+   },
+   {
+    "name": "Vehicle.Cabin.HVAC.AmbientAirTemperature",
+    "type": "float",
+    "value": "24.0"
+   },
+   {
+    "name": "Vehicle.Cabin.Door.Row2.DriverSide.IsChildLockActive",
+    "type": "bool",
+    "value": false
+   },
+   {
+    "name": "Vehicle.Cabin.Door.Row2.PassengerSide.IsChildLockActive",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Chassis.Axle.Row1.Wheel.Left.Tire.Pressure",
+    "type": "int",
+    "value": 222
+   },
+   {
+    "name": "Vehicle.Chassis.Axle.Row1.Wheel.Right.Tire.Pressure",
+    "type": "int",
+    "value": 218
+   },
+   {
+    "name": "Vehicle.Chassis.Axle.Row2.Wheel.Left.Tire.Pressure",
+    "type": "int",
+    "value": 219
+   },
+   {
+    "name": "Vehicle.Chassis.Axle.Row2.Wheel.Right.Tire.Pressure",
+    "type": "int",
+    "value": 224
+   },
+   {
+    "name": "Vehicle.CurrentLocation.Latitude",
+    "type": "float",
+    "value": "-6.1754"
+   },
+   {
+    "name": "Vehicle.CurrentLocation.Longitude",
+    "type": "float",
+    "value": "106.8272"
+   },
+   {
+    "name": "Vehicle.CurrentLocation.Heading",
+    "type": "float",
+    "value": "90.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 52.5,
+   "rpm": 2319.9,
+   "gear": 3.7,
+   "left": true,
+   "hazard": false
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Speed",
+    "type": "float",
+    "value": "52.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.CombustionEngine.Speed",
+    "type": "int",
+    "value": 2300
+   },
+   {
+    "name": "Vehicle.Powertrain.Transmission.SelectedGear",
+    "type": "int",
+    "value": 3
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Left.IsSignaling",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Right.IsSignaling",
+    "type": "bool",
+    "value": false
+   },
+   {
+    "name": "Vehicle.Body.Lights.Hazard.IsSignaling",
+    "type": "bool",
+    "value": false
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 53.5,
+   "rpm": -45,
+   "gear": -1,
+   "hazard": true
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Speed",
+    "type": "float",
+    "value": "54.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.CombustionEngine.Speed",
+    "type": "int",
+    "value": -40
+   },
+   {
+    "name": "Vehicle.Powertrain.Transmission.SelectedGear",
+    "type": "int",
+    "value": -1
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Left.IsSignaling",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Right.IsSignaling",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Body.Lights.Hazard.IsSignaling",
+    "type": "bool",
+    "value": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": -12.4,
+   "rpm": 0,
+   "gear": 0
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Speed",
+    "type": "float",
+    "value": "12.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.CombustionEngine.Speed",
+    "type": "int",
+    "value": 0
+   },
+   {
+    "name": "Vehicle.Powertrain.Transmission.SelectedGear",
+    "type": "int",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 0.5
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Speed",
+    "type": "float",
+    "value": "0.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "fuel": 43.5
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.RelativeLevel",
+    "type": "int",
+    "value": 43
+   },
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.Range",
+    "type": "int",
+    "value": 187049
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current",
+    "type": "float",
+    "value": "44.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.Range",
+    "type": "int",
+    "value": 187049
+   }
+  ]
+ },
+ {
+  "line": {
+   "fuel": 43.5,
+   "range": 187.123456
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.RelativeLevel",
+    "type": "int",
+    "value": 43
+   },
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.Range",
+    "type": "int",
+    "value": 187123
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current",
+    "type": "float",
+    "value": "44.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.Range",
+    "type": "int",
+    "value": 187123
+   }
+  ]
+ },
+ {
+  "line": {
+   "fuel": 12,
+   "range": 51.7
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.RelativeLevel",
+    "type": "int",
+    "value": 12
+   },
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.Range",
+    "type": "int",
+    "value": 51700
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current",
+    "type": "float",
+    "value": "12.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.Range",
+    "type": "int",
+    "value": 51700
+   }
+  ]
+ },
+ {
+  "line": {
+   "coolant": 88.4,
+   "oil": 95,
+   "battemp": 31.2
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Powertrain.CombustionEngine.ECT",
+    "type": "float",
+    "value": "88.4"
+   },
+   {
+    "name": "Vehicle.OBD.CoolantTemperature",
+    "type": "float",
+    "value": "88.4"
+   },
+   {
+    "name": "Vehicle.Powertrain.CombustionEngine.EOT",
+    "type": "float",
+    "value": "95.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.Temperature.Average",
+    "type": "float",
+    "value": "31.2"
+   }
+  ]
+ },
+ {
+  "line": {
+   "outside": 31.5,
+   "inside": 23.25
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Exterior.AirTemperature",
+    "type": "float",
+    "value": "31.5"
+   },
+   {
+    "name": "Vehicle.Cabin.HVAC.AmbientAirTemperature",
+    "type": "float",
+    "value": "23.25"
+   }
+  ]
+ },
+ {
+  "line": {
+   "lat": -6.17540049999,
+   "lon": 106.82720050001
+  },
+  "signals": [
+   {
+    "name": "Vehicle.CurrentLocation.Latitude",
+    "type": "float",
+    "value": "-6.1754"
+   },
+   {
+    "name": "Vehicle.CurrentLocation.Longitude",
+    "type": "float",
+    "value": "106.827201"
+   }
+  ]
+ },
+ {
+  "line": {
+   "lat": 1.0000005,
+   "lon": 2.0000015
+  },
+  "signals": [
+   {
+    "name": "Vehicle.CurrentLocation.Latitude",
+    "type": "float",
+    "value": "1.000001"
+   },
+   {
+    "name": "Vehicle.CurrentLocation.Longitude",
+    "type": "float",
+    "value": "2.000002"
+   }
+  ]
+ },
+ {
+  "line": {
+   "lat": 5.0
+  },
+  "signals": []
+ },
+ {
+  "line": {
+   "heading": 359.6
+  },
+  "signals": [
+   {
+    "name": "Vehicle.CurrentLocation.Heading",
+    "type": "float",
+    "value": "360.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "heading": -10
+  },
+  "signals": [
+   {
+    "name": "Vehicle.CurrentLocation.Heading",
+    "type": "float",
+    "value": "350.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "heading": 725.5
+  },
+  "signals": [
+   {
+    "name": "Vehicle.CurrentLocation.Heading",
+    "type": "float",
+    "value": "6.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "heading": 0.5
+  },
+  "signals": [
+   {
+    "name": "Vehicle.CurrentLocation.Heading",
+    "type": "float",
+    "value": "0.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "heading": -360
+  },
+  "signals": [
+   {
+    "name": "Vehicle.CurrentLocation.Heading",
+    "type": "float",
+    "value": "0.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "heading": 360
+  },
+  "signals": [
+   {
+    "name": "Vehicle.CurrentLocation.Heading",
+    "type": "float",
+    "value": "0.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "heading": 90.5
+  },
+  "signals": [
+   {
+    "name": "Vehicle.CurrentLocation.Heading",
+    "type": "float",
+    "value": "90.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "tyres": [
+    220,
+    221.9
+   ]
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Chassis.Axle.Row1.Wheel.Left.Tire.Pressure",
+    "type": "int",
+    "value": 220
+   },
+   {
+    "name": "Vehicle.Chassis.Axle.Row1.Wheel.Right.Tire.Pressure",
+    "type": "int",
+    "value": 221
+   }
+  ]
+ },
+ {
+  "line": {
+   "tyres": [
+    220,
+    218,
+    219,
+    224,
+    230
+   ]
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Chassis.Axle.Row1.Wheel.Left.Tire.Pressure",
+    "type": "int",
+    "value": 220
+   },
+   {
+    "name": "Vehicle.Chassis.Axle.Row1.Wheel.Right.Tire.Pressure",
+    "type": "int",
+    "value": 218
+   },
+   {
+    "name": "Vehicle.Chassis.Axle.Row2.Wheel.Left.Tire.Pressure",
+    "type": "int",
+    "value": 219
+   },
+   {
+    "name": "Vehicle.Chassis.Axle.Row2.Wheel.Right.Tire.Pressure",
+    "type": "int",
+    "value": 224
+   }
+  ]
+ },
+ {
+  "line": {
+   "locks": [
+    true
+   ]
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Cabin.Door.Row2.DriverSide.IsChildLockActive",
+    "type": "bool",
+    "value": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "locks": [
+    1,
+    0,
+    true
+   ]
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Cabin.Door.Row2.DriverSide.IsChildLockActive",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Cabin.Door.Row2.PassengerSide.IsChildLockActive",
+    "type": "bool",
+    "value": false
+   }
+  ]
+ },
+ {
+  "line": {
+   "locks": []
+  },
+  "signals": []
+ },
+ {
+  "line": {
+   "left": true,
+   "right": true
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Left.IsSignaling",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Right.IsSignaling",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Body.Lights.Hazard.IsSignaling",
+    "type": "bool",
+    "value": false
+   }
+  ]
+ },
+ {
+  "line": {
+   "right": true
+  },
+  "signals": []
+ },
+ {
+  "line": {
+   "hazard": true,
+   "left": false,
+   "right": false
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Left.IsSignaling",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Right.IsSignaling",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Body.Lights.Hazard.IsSignaling",
+    "type": "bool",
+    "value": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "hazard": 0,
+   "left": 1,
+   "right": "yes"
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Left.IsSignaling",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Right.IsSignaling",
+    "type": "bool",
+    "value": true
+   },
+   {
+    "name": "Vehicle.Body.Lights.Hazard.IsSignaling",
+    "type": "bool",
+    "value": false
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 52,
+   "rpm": 2300,
+   "gear": 3,
+   "left": false,
+   "right": false,
+   "hazard": false
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Speed",
+    "type": "float",
+    "value": "52.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.CombustionEngine.Speed",
+    "type": "int",
+    "value": 2300
+   },
+   {
+    "name": "Vehicle.Powertrain.Transmission.SelectedGear",
+    "type": "int",
+    "value": 3
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Left.IsSignaling",
+    "type": "bool",
+    "value": false
+   },
+   {
+    "name": "Vehicle.Body.Lights.DirectionIndicator.Right.IsSignaling",
+    "type": "bool",
+    "value": false
+   },
+   {
+    "name": "Vehicle.Body.Lights.Hazard.IsSignaling",
+    "type": "bool",
+    "value": false
+   }
+  ]
+ },
+ {
+  "line": {},
+  "signals": []
+ },
+ {
+  "line": {
+   "speed": 1000.0,
+   "rpm": 7999.99,
+   "fuel": 100,
+   "heading": 1000000000.3
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Speed",
+    "type": "float",
+    "value": "1000.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.CombustionEngine.Speed",
+    "type": "int",
+    "value": 7980
+   },
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.RelativeLevel",
+    "type": "int",
+    "value": 100
+   },
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.Range",
+    "type": "int",
+    "value": 430000
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current",
+    "type": "float",
+    "value": "100.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.Range",
+    "type": "int",
+    "value": 430000
+   },
+   {
+    "name": "Vehicle.CurrentLocation.Heading",
+    "type": "float",
+    "value": "280.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 2.5
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Speed",
+    "type": "float",
+    "value": "2.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 3.5
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Speed",
+    "type": "float",
+    "value": "4.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": -2.5
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Speed",
+    "type": "float",
+    "value": "2.0"
+   }
+  ]
+ },
+ {
+  "line": {
+   "fuel": 0.5
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.RelativeLevel",
+    "type": "int",
+    "value": 0
+   },
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.Range",
+    "type": "int",
+    "value": 2150
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current",
+    "type": "float",
+    "value": "0.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.Range",
+    "type": "int",
+    "value": 2150
+   }
+  ]
+ },
+ {
+  "line": {
+   "fuel": 1.5,
+   "range": 0.0004
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.RelativeLevel",
+    "type": "int",
+    "value": 1
+   },
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.Range",
+    "type": "int",
+    "value": 0
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current",
+    "type": "float",
+    "value": "2.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.Range",
+    "type": "int",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "line": {
+   "fuel": 99.99
+  },
+  "signals": [
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.RelativeLevel",
+    "type": "int",
+    "value": 99
+   },
+   {
+    "name": "Vehicle.Powertrain.FuelSystem.Range",
+    "type": "int",
+    "value": 429956
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current",
+    "type": "float",
+    "value": "100.0"
+   },
+   {
+    "name": "Vehicle.Powertrain.TractionBattery.Range",
+    "type": "int",
+    "value": 429956
+   }
+  ]
+ }
+]

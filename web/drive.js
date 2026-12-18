@@ -394,11 +394,26 @@ export function drive(vm, { log, demo }) {
 
 	// ---- the feed into AGL
 	async function startFeed() {
-		const src = await (await fetch("/guest/drive.py")).text();
-		const pre = await sh(`mkdir -p ${DIR} && cat > ${DIR}/drive.py && systemctl is-active kuksa-databroker`, { input: src });
-		if (!/^active/m.test(pre)) throw new Error("AGL's signal broker (kuksa-databroker) is not running yet; try again in a moment");
+		// The feed is a compiled program (guest-src/drive, Go): ready in under a second, where the Python
+		// one (drive.py, same behaviour, kept as the fallback) needs 20 to 100 s to start under emulation.
+		let cmd = null;
+		const broker = await sh(`mkdir -p ${DIR}; systemctl is-active kuksa-databroker; uname -m`);
+		if (!/^active/m.test(broker)) throw new Error("AGL's signal broker (kuksa-databroker) is not running yet; try again in a moment");
+		if (/aarch64/.test(broker)) try {
+			let have = await sh(`[ -x ${DIR}/drive ] && echo yes`);
+			if (have !== "yes") {
+				const gz = new Uint8Array(await (await fetch("/guest/drive-arm64.gz")).arrayBuffer());
+				have = await sh(`gunzip > ${DIR}/drive.new && chmod 755 ${DIR}/drive.new && mv ${DIR}/drive.new ${DIR}/drive; [ -x ${DIR}/drive ] && echo yes`, { input: gz, timeout: 120000 });
+			}
+			if (have.endsWith("yes")) cmd = [`${DIR}/drive`];
+		} catch (e) { log(`drive: compiled feed not used (${e?.message ?? e})`); }
+		if (!cmd) {
+			const src = await (await fetch("/guest/drive.py")).text();
+			await sh(`cat > ${DIR}/drive.py`, { input: src });
+			cmd = ["python3", "-u", `${DIR}/drive.py`];
+		}
 		// ahead of whatever else AGL is doing (an install, an app starting): the car's values are small and must be on time
-		const proc = await vm.spawn("nice", ["-n", "-10", "python3", "-u", `${DIR}/drive.py`, "--via", via], { pty: false, user: "root" });
+		const proc = await vm.spawn("nice", ["-n", "-10", ...cmd, "--via", via], { pty: false, user: "root" });
 		const f = { proc, writer: proc.stdin.getWriter(), ready: false, via, dead: false, pending: false };
 		proc.stderr.cancel?.().catch(() => {});
 		(async () => {   // its status lines
@@ -670,5 +685,5 @@ export function drive(vm, { log, demo }) {
 	requestAnimationFrame(step);
 	setPressed("park");
 	$("btn-drive").hidden = false;
-	return { car, route, get map() { return map; }, get roads() { return roads; } };   // for tests and the curious (undash.drive)
+	return { car, route, get map() { return map; }, get roads() { return roads; }, feedReady: () => !!feed };   // for tests and the curious (undash.drive)
 }

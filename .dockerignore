@@ -1,3 +1,6 @@
 node_modules
 image
 .git
+web/guest/drive-arm64
+work
+guest-src

@@ -7,3 +7,4 @@ image/*.erofs
 .claude/
 skills-lock.json
 __pycache__/
+web/guest/drive-arm64

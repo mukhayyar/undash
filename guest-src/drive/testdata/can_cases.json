@@ -1,0 +1,491 @@
+[
+ {
+  "line": {
+   "speed": 52.0,
+   "rpm": 2300,
+   "gear": 3,
+   "left": false,
+   "right": false,
+   "hazard": false,
+   "fuel": 69,
+   "range": 297,
+   "lat": -6.1754,
+   "lon": 106.8272,
+   "heading": 90,
+   "outside": 31,
+   "inside": 24,
+   "tyres": [
+    222,
+    218,
+    219,
+    224
+   ],
+   "locks": [
+    false,
+    true
+   ]
+  },
+  "frames": [
+   {
+    "id": 1001,
+    "message": "Vehicle_Status_1",
+    "data": "1a00000000000000"
+   },
+   {
+    "id": 985,
+    "message": "Vehicle_Status_2",
+    "data": "000023f000000000"
+   },
+   {
+    "id": 532,
+    "message": "Transmission",
+    "data": "0400000000000000"
+   },
+   {
+    "id": 986,
+    "message": "Vehicle_Status_3",
+    "data": "0000000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 52.5,
+   "rpm": 2319.9,
+   "gear": 3.7,
+   "left": true,
+   "hazard": false
+  },
+  "frames": [
+   {
+    "id": 1001,
+    "message": "Vehicle_Status_1",
+    "data": "1a00000000000000"
+   },
+   {
+    "id": 985,
+    "message": "Vehicle_Status_2",
+    "data": "000023f000000000"
+   },
+   {
+    "id": 532,
+    "message": "Transmission",
+    "data": "0400000000000000"
+   },
+   {
+    "id": 986,
+    "message": "Vehicle_Status_3",
+    "data": "0200000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 53.5,
+   "rpm": -45,
+   "gear": -1,
+   "hazard": true
+  },
+  "frames": [
+   {
+    "id": 1001,
+    "message": "Vehicle_Status_1",
+    "data": "1b00000000000000"
+   },
+   {
+    "message": "Vehicle_Status_2",
+    "error": "can't convert negative int to unsigned"
+   },
+   {
+    "id": 532,
+    "message": "Transmission",
+    "data": "0000000000000000"
+   },
+   {
+    "id": 986,
+    "message": "Vehicle_Status_3",
+    "data": "0700000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": -12.4,
+   "rpm": 0,
+   "gear": 0
+  },
+  "frames": [
+   {
+    "id": 1001,
+    "message": "Vehicle_Status_1",
+    "data": "0600000000000000"
+   },
+   {
+    "id": 985,
+    "message": "Vehicle_Status_2",
+    "data": "0000000000000000"
+   },
+   {
+    "id": 532,
+    "message": "Transmission",
+    "data": "0100000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 0.5
+  },
+  "frames": [
+   {
+    "id": 1001,
+    "message": "Vehicle_Status_1",
+    "data": "0000000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "fuel": 43.5
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "fuel": 43.5,
+   "range": 187.123456
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "fuel": 12,
+   "range": 51.7
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "coolant": 88.4,
+   "oil": 95,
+   "battemp": 31.2
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "outside": 31.5,
+   "inside": 23.25
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "lat": -6.17540049999,
+   "lon": 106.82720050001
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "lat": 1.0000005,
+   "lon": 2.0000015
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "lat": 5.0
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "heading": 359.6
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "heading": -10
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "heading": 725.5
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "heading": 0.5
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "heading": -360
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "heading": 360
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "heading": 90.5
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "tyres": [
+    220,
+    221.9
+   ]
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "tyres": [
+    220,
+    218,
+    219,
+    224,
+    230
+   ]
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "locks": [
+    true
+   ]
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "locks": [
+    1,
+    0,
+    true
+   ]
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "locks": []
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "left": true,
+   "right": true
+  },
+  "frames": [
+   {
+    "id": 986,
+    "message": "Vehicle_Status_3",
+    "data": "0600000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "right": true
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "hazard": true,
+   "left": false,
+   "right": false
+  },
+  "frames": [
+   {
+    "id": 986,
+    "message": "Vehicle_Status_3",
+    "data": "0700000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "hazard": 0,
+   "left": 1,
+   "right": "yes"
+  },
+  "frames": [
+   {
+    "id": 986,
+    "message": "Vehicle_Status_3",
+    "data": "0600000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 52,
+   "rpm": 2300,
+   "gear": 3,
+   "left": false,
+   "right": false,
+   "hazard": false
+  },
+  "frames": [
+   {
+    "id": 1001,
+    "message": "Vehicle_Status_1",
+    "data": "1a00000000000000"
+   },
+   {
+    "id": 985,
+    "message": "Vehicle_Status_2",
+    "data": "000023f000000000"
+   },
+   {
+    "id": 532,
+    "message": "Transmission",
+    "data": "0400000000000000"
+   },
+   {
+    "id": 986,
+    "message": "Vehicle_Status_3",
+    "data": "0000000000000000"
+   }
+  ]
+ },
+ {
+  "line": {},
+  "frames": []
+ },
+ {
+  "line": {
+   "speed": 1000.0,
+   "rpm": 7999.99,
+   "fuel": 100,
+   "heading": 1000000000.3
+  },
+  "frames": [
+   {
+    "message": "Vehicle_Status_1",
+    "error": "Unsigned integer value 64000 out of range."
+   },
+   {
+    "id": 985,
+    "message": "Vehicle_Status_2",
+    "data": "00007cb000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 2.5
+  },
+  "frames": [
+   {
+    "id": 1001,
+    "message": "Vehicle_Status_1",
+    "data": "0100000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 3.5
+  },
+  "frames": [
+   {
+    "id": 1001,
+    "message": "Vehicle_Status_1",
+    "data": "0200000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": -2.5
+  },
+  "frames": [
+   {
+    "id": 1001,
+    "message": "Vehicle_Status_1",
+    "data": "0100000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "fuel": 0.5
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "fuel": 1.5,
+   "range": 0.0004
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "fuel": 99.99
+  },
+  "frames": []
+ },
+ {
+  "line": {
+   "speed": 511.9,
+   "rpm": 16000,
+   "gear": 126
+  },
+  "frames": [
+   {
+    "message": "Vehicle_Status_1",
+    "error": "Unsigned integer value 32768 out of range."
+   },
+   {
+    "id": 985,
+    "message": "Vehicle_Status_2",
+    "data": "0000fa0000000000"
+   },
+   {
+    "id": 532,
+    "message": "Transmission",
+    "data": "7f00000000000000"
+   }
+  ]
+ },
+ {
+  "line": {
+   "speed": 600,
+   "rpm": 20000,
+   "gear": 200
+  },
+  "frames": [
+   {
+    "message": "Vehicle_Status_1",
+    "error": "Unsigned integer value 38400 out of range."
+   },
+   {
+    "message": "Vehicle_Status_2",
+    "error": "Unsigned integer value 80000 out of range."
+   },
+   {
+    "id": 532,
+    "message": "Transmission",
+    "data": "c900000000000000"
+   }
+  ]
+ }
+]
