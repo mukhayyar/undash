@@ -259,6 +259,15 @@ systemctl is-active -q undash-mem.service 2>/dev/null || systemd-run --quiet --u
 			// Flatpak apps drawn with GTK and OpenGL (every Flutter app: Curo, jrpn15) ask for desktop OpenGL,
 			// which the graphics path here does not offer (it is OpenGL ES on WebGL): "Unable to create a GL
 			// context", and the window stays black. Asking GTK for OpenGL ES makes them draw.
+			// A fault in agl-compositor 0.0.24 (see guest/compositor-fix.sh): "Home" with no application
+			// surface active ends the compositor and with it the session. The fix is applied to the file;
+			// a compositor that had already started is started again once, this early in the boot.
+			if (q.get("compositorfix") !== "0") try {
+				const fix = await (await fetch(new URL("guest/compositor-fix.sh", location.href))).text();
+				const r = await vm.exec("sh", ["-c", `out=$(sh -s); echo "$out"; case "$out" in *"applied ("*) case $(systemctl is-active agl-compositor.service) in active|activating) echo "compositor started again"; systemctl restart agl-compositor.service;; esac;; esac`], { user: "root", timeout: 60000, input: fix });
+				const said = (r.stdout + r.stderr).trim();
+				if (/applied \(/.test(said)) console.log(`[undash] ${said.replace(/\n/g, "; ")}`);
+			} catch (e) { console.warn("[undash] compositor fix:", e.message); }
 			const flat = `command -v flatpak >/dev/null && flatpak override --system --env=GDK_GL=gles 2>/dev/null`;
 			await vm.exec("sh", ["-c", `${keys}\n${osk}\n${mem}\n${flat}\n${script}`], { user: "root", timeout: 30000 });
 			watchInstalls(vm);

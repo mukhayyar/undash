@@ -164,15 +164,44 @@ async def watch(client):
 
 
 async def stdin_lines():
+    """The page's lines, newest only. A line is the car's whole state, so when this script is slower
+    than the page (a busy guest: an install running, a slow broker call), the lines that queued up
+    meanwhile are old news: sending them one by one would show the past, later and later. A thread
+    reads stdin and keeps the last line; the loop takes that one and the rest are dropped."""
+    import threading
     loop = asyncio.get_running_loop()
+    fresh = asyncio.Event()
+    slot = {"line": None, "end": False, "dropped": 0}
+    lock = threading.Lock()
+
+    def reader():
+        for line in sys.stdin:
+            with lock:
+                if slot["line"] is not None:
+                    slot["dropped"] += 1
+                slot["line"] = line
+            loop.call_soon_threadsafe(fresh.set)
+        slot["end"] = True   # the page closed it: stop
+        loop.call_soon_threadsafe(fresh.set)
+
+    threading.Thread(target=reader, daemon=True).start()
+    told = 0
     while True:
-        line = await loop.run_in_executor(None, sys.stdin.readline)
-        if not line:
-            return   # the page closed it: stop
-        try:
-            yield json.loads(line)
-        except ValueError:
-            pass
+        await fresh.wait()
+        fresh.clear()
+        with lock:
+            line, slot["line"] = slot["line"], None
+            dropped = slot["dropped"]
+        if dropped >= told + 200:   # say it now and then, not every time
+            told = dropped
+            print(f"drive: busy, {dropped} older updates skipped so far", flush=True)
+        if line is not None:
+            try:
+                yield json.loads(line)
+            except ValueError:
+                pass
+        elif slot["end"]:
+            return
 
 
 async def main():

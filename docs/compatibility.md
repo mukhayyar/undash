@@ -28,6 +28,16 @@ OpenGL ES, not desktop OpenGL. An app is small but its runtime is not (freedeskt
 to download, 727 MB installed), so the first install takes minutes; the console and the status
 line say what Flatpak is doing meanwhile.
 
+**A compositor fault, patched at boot.** agl-compositor 0.0.24 (that image's) ends with a
+segmentation fault in `ivi_layout_activate_by_surf()` when the home screen is activated while no
+application surface is active: it reads `output->active->role` without checking `output->active`.
+Seen once on the live site after a Flatpak app had been on top; the whole session restarts. The
+page adds the missing check to the library before the compositor starts
+([`web/guest/compositor-fix.sh`](../web/guest/compositor-fix.sh), only for that exact build, by
+its SHA-256; `?compositorfix=0` leaves the file alone). The fault could not be reproduced on
+demand, so the fix is proven against the crash address in the kernel's report, not against a
+repeat of the crash; with it, store, Flatpak app, Home and store again work as before.
+
 | | Status | Notes |
 | --- | --- | --- |
 | Boot to a shell (`?init=shell`, `check --shell`) | works | 1 to 7 s |
