@@ -101,7 +101,31 @@ export function panel(vm, ctx) {
 	}
 
 	// WiFi
-	row("wifi", { state: "Not available", text: "unkernel's stock kernel is built without wireless support, so AGL has no WiFi device. Planned: a kernel variant with a simulated radio." });
+	// WiFi: simulated radios of the kernel variant; guest/wifi-ap.sh makes one an access point.
+	const AP = "/run/undash/wifi-ap.sh";
+	const wifiRow = async () => {
+		const out = await sh(`[ -x ${AP} ] && ${AP} status || { [ -e /sys/class/net/wlan0 ] && echo off || echo no-radio; }; connmanctl services 2>/dev/null | grep -E "^.{4}undash " | head -1`);
+		const [ap, service = ""] = out.split("\n");
+		if (ap.startsWith("no-radio")) { row("wifi", { state: "Not available", text: "This kernel has no wireless support, so AGL has no WiFi device. The site's kernel variant adds simulated radios." }); action("wifi", "", null, { hidden: true }); return; }
+		const connected = /^\*.[OR]/.test(service);   // connman: O online, R ready
+		if (connected) row("wifi", { state: "Connected", text: 'AGL\'s wlan0 is connected to the simulated access point "undash" (open, 192.168.77.0/24). Internet still goes through the wired link.', tone: "ok" });
+		else if (ap.startsWith("on")) row("wifi", { state: "Access point on", text: 'A simulated access point "undash" is in range of AGL\'s WiFi card (wlan0). Connect from AGL\'s Settings, with connmanctl, or here.' });
+		else row("wifi", { state: "Radio ready", text: "AGL has a simulated WiFi card (wlan0). Start an access point for it to find." });
+		action("wifi", connected ? "Disconnect" : ap.startsWith("on") ? 'Connect AGL to "undash"' : "Start the access point", async () => {
+			row("wifi", { state: "Working…", text: connected ? "connmanctl disconnect" : "Starting the access point, scanning, connecting: up to half a minute." });
+			if (connected) await sh(`connmanctl disconnect $(connmanctl services | grep -o "wifi_[0-9a-f_]*managed_none" | head -1)`, 30000);
+			else await sh(`${AP} start >/dev/null; connmanctl enable wifi >/dev/null 2>&1; sleep 2; for i in 1 2 3 4; do connmanctl scan wifi >/dev/null 2>&1; S=$(connmanctl services | grep -E "^.{4}undash " | grep -o "wifi_[0-9a-f_]*managed_none" | head -1); [ -n "$S" ] && break; sleep 3; done; [ -n "$S" ] && connmanctl connect $S; sleep 4`, 90000);
+			await wifiRow();
+		});
+	};
+	wifiRow().catch(() => row("wifi", { state: "Unknown", text: "AGL did not answer yet; open this tab again in a moment." }));
+
+	// CAN
+	sh("[ -e /sys/class/net/can0 ] && echo up || { ip link add undash-probe type vcan 2>/dev/null && { ip link del undash-probe; echo can; } || echo none; }").then((out) => {
+		if (out.includes("up")) row("can", { state: "can0 is up", text: "A virtual CAN bus. candump can0 in the console shows its frames; the simulator can send its values this way.", tone: "ok" });
+		else if (out.includes("can")) row("can", { state: "Available", text: "This kernel has CAN. The simulator creates can0 when you choose CAN frames; by hand: ip link add can0 type vcan && ip link set up can0." });
+		else row("can", { state: "Not available", text: "This kernel has no CAN support. The site's kernel variant adds virtual CAN buses." });
+	}).catch(() => {});
 
 	// Graphics
 	const glRow = () => {
@@ -128,10 +152,11 @@ export function panel(vm, ctx) {
 	const dialog = $("panel");
 	let busy = false;
 	setInterval(async () => {
-		if (!dialog.open || busy) return;
+		if (dialog.hidden || busy) return;
 		busy = true;
 		try {
 			glRow(); if (audio) soundRow(audio);
+			if (!$("act-wifi").disabled) await wifiRow();
 			const m = /^(\d+) (\d+)$/.exec(await sh("free -m | awk 'NR==2{print $3, $2}'", 8000));
 			if (m) { mem = `, ${m[1]} of ${m[2]} MiB of memory in use`; sysRow(); }
 		} catch {} finally { busy = false; }

@@ -4,3 +4,5 @@ image/*.ext4
 image/*.xz
 image/*.erofs
 .env
+.claude/
+skills-lock.json

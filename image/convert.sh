@@ -41,7 +41,7 @@ link /etc/systemd/system/multi-user.target.wants/kw-tty.service /etc/systemd/sys
 # No audit subsystem in the kernel; core dumps of a crash-looping service cost seconds of emulated CPU
 # each. psplash draws a fixed-size picture made for another screen, cropped on this one; the page
 # shows its own boot progress instead.
-for u in serial-getty@hvc0.service serial-getty@ttyAMA0.service getty@tty1.service auditd.service audit-rules.service systemd-coredump.socket kuksa-can-provider.service psplash-start@.service psplash-systemd.service; do
+for u in serial-getty@hvc0.service serial-getty@ttyAMA0.service getty@tty1.service auditd.service audit-rules.service systemd-coredump.socket kuksa-can-provider.service psplash-start@.service psplash-start.service psplash-systemd.service; do
 	link /etc/systemd/system/$u /dev/null
 done
 debugfs -w -f "$cmds" "$img" > "$tmp/log" 2>&1 || true

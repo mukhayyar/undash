@@ -5,18 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>undash: Automotive Grade Linux in the browser</title>
 <meta name="description" content="The Automotive Grade Linux demo image, booted in a browser tab on a Linux kernel compiled to WebAssembly.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d10'/%3E%3Cpath d='M6 21a10 10 0 0 1 20 0' fill='none' stroke='%235fb4ff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M16 21l5-7' stroke='%235fd38d' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0f12'/%3E%3Cpath d='M6 21a10 10 0 0 1 20 0' fill='none' stroke='%238fb4ff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M16 21l5-7' stroke='%23f2f3f5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="font.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-	<h1>undash <span>Automotive Grade Linux in your browser</span></h1>
-	<div id="status" role="status">Starting…</div>
-	<div class="controls">
-		<nav id="demos" aria-label="Image" hidden></nav>
-		<button id="btn-panel" type="button" aria-haspopup="dialog" hidden>Controls</button>
-		<button id="btn-console" type="button" aria-pressed="true">Console</button>
-		<button id="btn-full" type="button">Fullscreen</button>
+<header class="top">
+	<h1 class="ts-title">undash <span>Automotive Grade Linux, running in this tab</span></h1>
+	<div class="scope">
+		<div id="status" role="status">Starting…</div>
+		<nav id="demos" aria-label="Demo" hidden></nav>
 	</div>
 </header>
 <main>
@@ -29,30 +27,82 @@
 			<p id="boot-note">A cold start takes about two minutes: everything runs in this tab, nothing on a server.</p>
 		</div>
 	</section>
-	<section id="console-wrap" aria-label="Linux console">
-		<pre id="console" aria-live="off"></pre>
-		<form id="console-form" autocomplete="off">
-			<label for="console-input">$</label>
-			<input id="console-input" type="text" spellcheck="false" autocapitalize="off" placeholder="type a command, Enter to send">
-		</form>
+	<section id="tools" aria-label="Tools">
+		<div class="tabs" role="tablist" aria-label="Tools">
+			<button id="btn-drive" type="button" role="tab" aria-controls="drive" aria-selected="false" hidden>Simulator</button>
+			<button id="btn-panel" type="button" role="tab" aria-controls="panel" aria-selected="false">Devices</button>
+			<button id="btn-console" type="button" role="tab" aria-controls="console-wrap" aria-selected="true">Console</button>
+			<span class="grow"></span>
+			<button id="btn-full" type="button" class="quiet">Fullscreen</button>
+		</div>
+
+		<section id="drive" role="tabpanel" aria-labelledby="btn-drive" hidden>
+			<div id="drive-view">
+				<div id="drive-map" tabindex="0" role="application" aria-label="Street map with the car at its centre. Arrow keys or W A S D drive."></div>
+				<div id="drive-car" aria-hidden="true"><svg viewBox="0 0 40 72" width="34" height="61"><rect x="4" y="2" width="32" height="68" rx="12" fill="#f2f3f5"/><rect x="8" y="17" width="24" height="13" rx="4" fill="#15181c"/><rect x="9" y="48" width="22" height="9" rx="3" fill="#15181c"/><rect id="car-l" x="4" y="4" width="7" height="4" rx="2" fill="#8fb4ff"/><rect id="car-r" x="29" y="4" width="7" height="4" rx="2" fill="#8fb4ff"/></svg></div>
+				<dl class="gauges" aria-label="What AGL is being told">
+					<div><dt>Speed</dt><dd><b id="g-speed">0</b> km/h</dd></div>
+					<div><dt>Engine</dt><dd><b id="g-rpm">0</b> rpm</dd></div>
+					<div><dt>Gear</dt><dd><b id="g-gear">P</b></dd></div>
+					<div><dt>Fuel</dt><dd><b id="g-fuel">70</b> %</dd></div>
+				</dl>
+				<div id="drive-pad" hidden>
+					<button id="pad-left" type="button" aria-label="Steer left">Left</button>
+					<div class="col"><button id="pad-gas" type="button">Accelerate</button><button id="pad-brake" type="button">Brake</button></div>
+					<button id="pad-right" type="button" aria-label="Steer right">Right</button>
+				</div>
+				<p id="drive-attrib"></p>
+			</div>
+			<div class="row">
+				<div class="seg" role="group" aria-label="Drive mode">
+					<button id="drive-park" type="button" aria-pressed="true">Parked</button>
+					<button id="drive-auto" type="button" aria-pressed="false">Auto drive</button>
+					<button id="drive-manual" type="button" aria-pressed="false">Drive it yourself</button>
+				</div>
+				<label class="place">Start in <select id="drive-place"></select></label>
+			</div>
+			<p id="drive-note" role="status">Pick a mode. AGL's dashboard on the left follows the car.</p>
+			<div id="drive-manual-controls" class="row" hidden>
+				<button id="drive-left" type="button" aria-pressed="false">Indicate left</button>
+				<button id="drive-right" type="button" aria-pressed="false">Indicate right</button>
+				<button id="drive-hazard" type="button" aria-pressed="false">Hazard lights</button>
+				<p class="hint">Arrow keys or W A S D steer, accelerate and brake; holding brake at a standstill reverses. Q and E indicate.</p>
+			</div>
+			<fieldset id="drive-via">
+				<legend>How the values reach AGL</legend>
+				<label><input type="radio" name="via" value="vss" checked> Straight to the signal broker (KUKSA databroker)</label>
+				<label><input type="radio" name="via" value="can" id="drive-via-can"> As CAN frames, the way a real car does it <span id="drive-can-why"></span></label>
+			</fieldset>
+			<ol id="drive-path" class="path"></ol>
+		</section>
+
+		<section id="panel" role="tabpanel" aria-labelledby="btn-panel" hidden>
+			<ul>
+				<li id="row-net"><div class="what"><strong>Internet</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-net" type="button" hidden></button></div></li>
+				<li id="row-wifi"><div class="what"><strong>WiFi</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-wifi" type="button" hidden></button></div></li>
+				<li id="row-can"><div class="what"><strong>CAN bus</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"></div></li>
+				<li id="row-sound"><div class="what"><strong>Sound</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-sound" type="button" hidden></button></div></li>
+				<li id="row-bt"><div class="what"><strong>Bluetooth</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-bt" type="button" hidden></button></div></li>
+				<li id="row-usb"><div class="what"><strong>USB device</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-usb" type="button" hidden></button></div></li>
+				<li id="row-gfx"><div class="what"><strong>Graphics</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-gfx" type="button" hidden></button></div></li>
+				<li id="row-sys"><div class="what"><strong>System</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-sys" type="button" hidden></button><button id="act-sys2" type="button" hidden></button></div></li>
+			</ul>
+		</section>
+
+		<section id="console-wrap" role="tabpanel" aria-labelledby="btn-console">
+			<pre id="console" aria-live="off"></pre>
+			<form id="console-form" autocomplete="off">
+				<label for="console-input">#</label>
+				<input id="console-input" type="text" spellcheck="false" autocapitalize="off" placeholder="A root shell in AGL: type a command, Enter to send">
+			</form>
+		</section>
 	</section>
 </main>
-<dialog id="panel" aria-labelledby="panel-title">
-	<header><h2 id="panel-title">Controls</h2><form method="dialog"><button aria-label="Close">Close</button></form></header>
-	<ul>
-		<li id="row-net"><div class="what"><strong>Internet</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-net" type="button" hidden></button></div></li>
-		<li id="row-sound"><div class="what"><strong>Sound</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-sound" type="button" hidden></button></div></li>
-		<li id="row-bt"><div class="what"><strong>Bluetooth</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-bt" type="button" hidden></button></div></li>
-		<li id="row-usb"><div class="what"><strong>USB device</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-usb" type="button" hidden></button></div></li>
-		<li id="row-wifi"><div class="what"><strong>WiFi</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"></div></li>
-		<li id="row-gfx"><div class="what"><strong>Graphics</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-gfx" type="button" hidden></button></div></li>
-		<li id="row-sys"><div class="what"><strong>System</strong><span class="state">…</span></div><p class="detail"></p><div class="acts"><button id="act-sys" type="button" hidden></button><button id="act-sys2" type="button" hidden></button></div></li>
-	</ul>
-</dialog>
 <footer>
-	Not an official Automotive Grade Linux product. Runs entirely on your device on
-	<a href="https://github.com/pithings/unkernel" rel="noopener">unkernel</a> (Linux compiled to WebAssembly) with the stock
-	<a href="https://www.automotivelinux.org/" rel="noopener">AGL</a> aarch64 demo image. URL options: <code>?init=shell</code>, <code>?mem=3072</code>, <code>?cpus=2</code>, <code>?gl=0</code>. Source: <a href="https://github.com/mukhayyar/undash" rel="noopener">github.com/mukhayyar/undash</a>.
+	Not an official Automotive Grade Linux product. AGL's own demo image runs on your device, on
+	<a href="https://github.com/pithings/unkernel" rel="noopener">unkernel</a> (Linux compiled to WebAssembly).
+	<a href="https://github.com/mukhayyar/undash/blob/main/docs/explore.md" rel="noopener">A tour of AGL from the console</a> ·
+	<a href="https://github.com/mukhayyar/undash" rel="noopener">Source and how to run your own image</a>
 </footer>
 <script type="module" src="main.js"></script>
 </body>

@@ -8,11 +8,14 @@
 //     address: the relay cannot reach this machine, its Docker networks or a VPN;
 //   - only the listed destination ports (web and DNS by default; no mail, no SSH);
 //   - a few connections per client address, a cap on streams, and a byte budget per connection.
+import { Resolver } from "node:dns/promises";
 import { spawn } from "node:child_process";
 
 const num = (v, d) => (Number.isFinite(Number(v)) && v !== undefined && v !== "" ? Number(v) : d);
 
 /** Public unicast IPv4 only. */
+const resolver = new Resolver({ timeout: 3000, tries: 1 });
+
 export function publicIPv4(host) {
 	const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
 	if (!m) return false;
@@ -97,5 +100,22 @@ export async function createRelay(env = process.env, log = console.log) {
 		p.once("error", () => done(false));
 		p.once("exit", (code) => done(code === 0));
 	}
-	return { upgrade, ping, ports, origins };
+	// A name's first public IPv4 address, for the guest's DNS (so that ping NAME reaches the real
+	// host; without this the guest gets a stand-in address that only TCP through the relay understands).
+	async function resolveName(req, res, head) {
+		const json = (code, body) => res.writeHead(code, { ...head, "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
+		const name = (new URL(req.url, "http://x").searchParams.get("name") ?? "").toLowerCase().replace(/\.$/, "");
+		if (!(originOk(req) || req.headers["sec-fetch-site"] === "same-origin")) return json(403, { error: "origin" });
+		if (name.length > 253 || !/^(?=.*[a-z])[a-z0-9_]([a-z0-9_-]{0,62})(\.[a-z0-9_]([a-z0-9_-]{0,62}))+$/.test(name)) return json(400, { error: "a host name with a dot" });
+		const who = clientOf(req), now = Date.now();
+		const recent = (lookups.get(who) ?? []).filter((t) => now - t < 1000);
+		if (recent.length >= 20) return json(429, { error: "slow down" });
+		recent.push(now); lookups.set(who, recent);
+		if (lookups.size > 5000) lookups.clear();
+		let ip = null;
+		try { ip = (await resolver.resolve4(name)).find(publicIPv4) ?? null; } catch {}
+		json(200, { ip });
+	}
+	const lookups = new Map();
+	return { upgrade, ping, resolve: resolveName, ports, origins };
 }

@@ -6,6 +6,7 @@ import {
 } from "/sdk/web.mjs";
 import config from "/config.js";
 import { devices, panel } from "/panel.js";
+import { drive } from "/drive.js";
 
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -108,6 +109,8 @@ async function boot() {
 	status("Downloading the kernel and starting Linux…");
 	const vm = await createKernel({
 		distro: q.get("distro") || images[demo] || config.image,
+		// The site's own kernel (WiFi and CAN: kernel/), unless ?kernel=stock asks for unkernel's.
+		...(config.kernel && q.get("kernel") !== "stock" ? { kernel: new URL(config.kernel, location.href).href, kernelFetch: { cache: "default" } } : {}),
 		cmdline: `console=hvc0 rdinit=/init kw.user=root${mode}${extra}`,
 		memoryMiB: Number(q.get("mem")) || 2048,
 		memoryFallbackMiB: [1536, 1024],
@@ -159,17 +162,27 @@ async function boot() {
 	fixups(vm);
 	try { panel(vm, { config, images, demo, audio: dev.audio, gpu, relayUrl, cpus: vm.stats().cpus ?? cpus, log: (m) => console.log(m) }); }
 	catch (e) { console.warn("panel", e); }
+	{ try { drive(vm, { log: (m) => console.log(m) }); } catch (e) { console.warn("drive", e); } }
 }
 
 // Settings a newer image carries in its files (image/overlay/), applied at boot to an image built
 // before them, so that the page and the image need not be released together.
 async function fixups(vm) {
 	if (q.get("init") === "shell") return;
+	// WiFi (the kernel variant only): keep AGL's connman off the radio that becomes the access point,
+	// before connman starts; the access point itself starts once AGL is up.
+	const wifi = await fetch("/guest/wifi-ap.sh").then((r) => r.ok ? r.text() : "").catch(() => "");
 	const term = "/run/systemd/system/agl-app@org.freedesktop.weston.wayland-terminal.service.d";
 	const script = `[ -e /etc/systemd/system/agl-app@org.freedesktop.weston.wayland-terminal.service.d/zz-unkernel.conf ] && exit 0
 mkdir -p ${term} && printf '[Service]\\nPrivateNetwork=false\\n' > ${term}/zz-unkernel.conf && systemctl daemon-reload`;
+	// Key repeat only after a long hold (see image/overlay/weston.ini); before the compositor starts.
+	const keys = `grep -q '^\\[keyboard\\]' /etc/xdg/weston/weston.ini || printf '\\n[keyboard]\\nrepeat-delay=1500\\nrepeat-rate=8\\n' >> /etc/xdg/weston/weston.ini`;
 	for (let i = 0; i < 60; i++) {   // the terminal server starts during the boot
-		try { await vm.exec("sh", ["-c", script], { user: "root", timeout: 15000 }); return; }
+		try {
+			if (wifi) await vm.exec("sh", ["-c", "mkdir -p /run/undash && cat > /run/undash/wifi-ap.sh && chmod +x /run/undash/wifi-ap.sh && /run/undash/wifi-ap.sh prepare"], { user: "root", timeout: 15000, input: wifi });
+			await vm.exec("sh", ["-c", `${keys}\n${script}`], { user: "root", timeout: 15000 });
+			return;
+		}
 		catch { await new Promise((r) => setTimeout(r, 3000)); }
 	}
 }
@@ -229,13 +242,26 @@ function wireInput(vm) {
 	});
 }
 
-$("btn-console").addEventListener("click", (e) => {
-	const main = document.querySelector("main");
-	const off = main.dataset.console !== "off";
-	main.dataset.console = off ? "off" : "on";
-	e.currentTarget.setAttribute("aria-pressed", String(!off));
-});
-$("btn-panel").addEventListener("click", () => $("panel").showModal());
+// The tools beside the screen: one of Drive, Devices, Console at a time.
+const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
+function showTab(tab) {
+	for (const t of tabs) {
+		const on = t === tab;
+		t.setAttribute("aria-selected", String(on));
+		t.tabIndex = on ? 0 : -1;
+		$(t.getAttribute("aria-controls")).hidden = !on;
+	}
+	if (tab.id === "btn-console") consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+for (const t of tabs) {
+	t.addEventListener("click", () => showTab(t));
+	t.addEventListener("keydown", (e) => {
+		if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+		const shown = tabs.filter((x) => !x.hidden);
+		const next = shown[(shown.indexOf(t) + (e.key === "ArrowRight" ? 1 : shown.length - 1)) % shown.length];
+		showTab(next); next.focus();
+	});
+}
 $("btn-full").addEventListener("click", () => wrap.requestFullscreen?.());
 setInterval(flushConsole, 250);   // while the tab's frames are paused
 

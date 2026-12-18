@@ -134,6 +134,7 @@ async function check() {
 	const t0 = Date.now();
 	const vm = await createKernel({
 		distro: image,
+		kernel: flags.kernel ? resolve(flags.kernel) : undefined,   // default: the unkernel package's
 		cmdline: `console=hvc0 rdinit=/init kw.user=root${flags.shell ? "" : " agl.init=systemd"}`,
 		memoryMiB: Number(flags.mem ?? 2048),
 		display: { width: 1080, height: 1920 },
@@ -184,6 +185,7 @@ function serve() {
 	if (flags.port) argv.push("--port", flags.port);
 	if (flags.host) argv.push("--host", flags.host);
 	if (rest.includes("--net")) argv.push("--net");
+	if (flags.kernel) argv.push("--kernel", resolve(flags.kernel));
 	run(process.execPath, argv);
 }
 
@@ -196,10 +198,12 @@ function exportSite() {
 	mkdirSync(dir, { recursive: true });
 	cpSync(join(root, "web"), dir, { recursive: true });
 	cpSync(sdk, join(dir, "sdk"), { recursive: true });
+	mkdirSync(join(dir, "vendor", "maplibre"), { recursive: true });
+	for (const f of ["maplibre-gl.js", "maplibre-gl.css"]) cpSync(join(root, "node_modules", "maplibre-gl", "dist", f), join(dir, "vendor", "maplibre", f));
 	// --images qt=URL,flutter=URL adds the page's switch between several images.
 	const images = Object.fromEntries((flags.images ?? "").split(",").filter(Boolean).map((e) => [e.slice(0, e.indexOf("=")), e.slice(e.indexOf("=") + 1)]));
 	// --relay wss://host/wisp/ : an internet relay for the guest (a server running "serve.mjs --net").
-	writeFileSync(join(dir, "config.js"), `export default ${JSON.stringify({ image: url, images, net: flags.relay ?? null })};\n`);
+	writeFileSync(join(dir, "config.js"), `export default ${JSON.stringify({ image: url, images, kernel: flags["kernel-url"] ?? null, net: flags.relay ?? null })};\n`);
 	for (const rel of patchedFiles) {   // the SDK with undash's ping hook (lib/sdk-patch.mjs)
 		const text = patchSdk(rel, readFileSync(join(sdk, rel), "utf8"));
 		if (text !== null) writeFileSync(join(dir, "sdk", rel), text);

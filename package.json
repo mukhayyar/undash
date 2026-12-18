@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@mercuryworkshop/wisp-js": "^0.5.4",
+    "maplibre-gl": "^5.24.2",
     "unkernel": "0.3.0-261211-8c60aa6"
   },
   "engines": {
