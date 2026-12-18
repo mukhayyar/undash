@@ -10,6 +10,16 @@ Also run: a Raspberry Pi 4 image of the Flutter demo with an app store (AGL 20.0
 it boots to the homescreen and the app store opens; one unit fails at boot (`flatpak-repos-setup`).
 It ships seatd without a unit, so `convert.sh` adds one.
 
+**Room for installs.** AGL's changes normally live in the guest's memory, about 1 GB, which is too
+little for a Flatpak runtime ("Delta requires 1.0 GB free space"). The page can give AGL a disk the
+browser keeps in the site's private storage (OPFS): on by default (8 GB) for the image with an app
+store, `?disk=N` for any image, `?disk=0` for none. It is erased at every start unless the address
+has `keep=1`. Tested in a normal Chromium profile: that image's first-boot service installed the
+GNOME 45 runtime's translations and pulled the runtime itself from Flathub (2.4 GB written) without
+an error. In a private (incognito) window, where browsers keep such storage in memory, the same
+run failed with write errors at about 1.4 GB: use a normal window for installs. The image's second
+store, PensHub (`repo.agl-store.cyou`), did not resolve in DNS on 2026-12-18, so its tab stays empty.
+
 | | Status | Notes |
 | --- | --- | --- |
 | Boot to a shell (`?init=shell`, `check --shell`) | works | 1 to 7 s |

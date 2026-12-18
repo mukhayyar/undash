@@ -60,7 +60,8 @@ its tile), with two sources, PensHub and Flathub. Try it at <https://agl.mukhayy
 ([erofs, 611 MB](https://agl-img.mukhayyar.my.id/distros/agl-app-market-6b1ceb01f79a7d95.erofs)).
 It shows that an image built for a board runs here too: `undash prepare` takes the `.wic.xz`
 and uses its root file system; unkernel's kernel replaces the board's. In the test here the store
-opened and Flatpak fetched Flathub's catalogue through the site's relay; the PensHub tab listed no apps.
+opened and Flatpak installed runtimes from Flathub through the site's relay, onto a disk the browser
+keeps for AGL ([details](docs/compatibility.md)); the PensHub tab listed no apps (its servers did not resolve).
 
 <p align="center"><img src="docs/app-store.png" width="30%" alt="The AGL Store app running in the tab: tabs PensHub and Flathub, sections Home, Browse, Installed, Settings, Monitor"></p>
 
